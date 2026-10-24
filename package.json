@@ -5,7 +5,7 @@
   "packageManager": "pnpm@10.34.9",
   "engines": { "node": ">=24" },
   "scripts": {
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
