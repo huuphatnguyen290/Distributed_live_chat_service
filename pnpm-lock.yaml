@@ -30,6 +30,8 @@ importers:
         specifier: ^4.3.0
         version: 4.6.7
 
+  packages/rate-limiter: {}
+
 packages:
 
   '@cacheable/memory@2.2.0':
