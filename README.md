@@ -1,0 +1,18 @@
+# Distributed Live Chat Service
+
+A TypeScript backend for livestream chat. It uses WebSockets for viewer connections and a channel membership index so each broadcast visits only the viewers in that channel.
+
+## Run the gateway
+
+Use Node.js 24 and pnpm 10. Install with `pnpm install --frozen-lockfile`, copy `.env.example` to `.env`, and set `JWT_SECRET` to a random value of at least 32 characters. You can generate one with:
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+pnpm dev
+```
+
+The default gateway listens at `ws://127.0.0.1:8080/ws`. `GET /healthz` reports liveness and `GET /channels` returns the configured rooms and local viewer counts. Authentication uses an HS256 JWT with matching issuer and audience, a subject, an expiration, a display name in `username`, and a `channels` claim listing authorized room IDs or containing `"*"`.
+
+The in-memory gateway uses per-user, per-connection and per-channel message limits, concurrent connection caps, heartbeat, and a byte limit on outgoing WebSocket buffers. Reaching the outgoing byte limit closes the socket. Room state and accepted chat are held in process memory.
+
+Run `pnpm check` for lint, strict type checking, and automated tests. See the [wire protocol](docs/MESSAGE_PROTOCOL.md) and [implementation tracker](IMPLEMENTATION_PLAN.md).
