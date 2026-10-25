@@ -1,0 +1,91 @@
+import { once } from 'node:events';
+import { SignJWT } from 'jose';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import WebSocket from 'ws';
+import { readConfig } from './config.ts';
+import { createGateway } from './server.ts';
+
+const secret = 'integration-test-key-repeated-12345';
+const config = readConfig({ JWT_SECRET: secret, SEND_BURST: '2', SEND_RATE: '1' });
+let gateway: ReturnType<typeof createGateway>;
+let url: string;
+let clients: WebSocket[];
+
+beforeEach(async () => {
+  gateway = createGateway(config, { logger: false });
+  url = (await gateway.app.listen({ host: '127.0.0.1', port: 0 })).replace('http', 'ws') + '/ws';
+  clients = [];
+});
+
+afterEach(async () => {
+  for (const socket of clients) socket.terminate();
+  await gateway.app.close();
+});
+
+async function open() {
+  const socket = new WebSocket(url);
+  clients.push(socket);
+  await once(socket, 'open');
+  return socket;
+}
+
+async function token(expired = false) {
+  return new SignJWT({ username: 'Ryan', channels: ['general'] })
+    .setProtectedHeader({ alg: 'HS256' }).setSubject('user-1').setIssuer(config.JWT_ISSUER)
+    .setAudience(config.JWT_AUDIENCE).setExpirationTime(expired ? '0s' : '10m')
+    .sign(new TextEncoder().encode(secret));
+}
+
+async function frames(socket: WebSocket, type: string, fields = {}, count = 1) {
+  const received: unknown[] = [];
+  const complete = new EventTarget();
+  function onMessage(data: Buffer) {
+    received.push(JSON.parse(data.toString()));
+    if (received.length === count) complete.dispatchEvent(new Event('done'));
+  }
+  socket.on('message', onMessage);
+  try {
+    const done = once(complete, 'done', { signal: AbortSignal.timeout(1500) });
+    socket.send(JSON.stringify({ type, requestId: 'request', ...fields }));
+    await done;
+    return received;
+  } finally {
+    socket.off('message', onMessage);
+  }
+}
+
+it('fans out verified identities and removes viewers on leave', async () => {
+  const sender = await open();
+  const viewer = await open();
+  for (const socket of [sender, viewer]) {
+    expect(await frames(socket, 'AUTHENTICATE', { token: await token() })).toMatchObject([{ type: 'AUTHENTICATED' }]);
+    expect(await frames(socket, 'JOIN_CHANNEL', { channelId: 'general' })).toMatchObject([{ type: 'CHANNEL_JOINED' }]);
+  }
+  const viewing = once(viewer, 'message', { signal: AbortSignal.timeout(1500) });
+  expect(await frames(sender, 'SEND_MESSAGE', { channelId: 'general', content: 'Hi' }, 2)).toContainEqual(
+    expect.objectContaining({ type: 'MESSAGE_ACK', stage: 'received' }),
+  );
+  expect(JSON.parse((await viewing)[0].toString())).toMatchObject({
+    type: 'CHAT_MESSAGE', username: 'Ryan', userId: 'user-1', sequence: 1,
+  });
+  expect(await frames(viewer, 'LEAVE_CHANNEL', { channelId: 'general' })).toMatchObject([{ type: 'CHANNEL_LEFT' }]);
+  expect((await gateway.app.inject('/channels')).json()).toMatchObject([{ id: 'general', viewers: 1 }, { id: 'gaming', viewers: 0 }]);
+});
+
+it('requires a valid session, an authorized room, and membership before sending', async () => {
+  const socket = await open();
+  expect(await frames(socket, 'JOIN_CHANNEL', { channelId: 'general' })).toMatchObject([{ code: 'AUTH_REQUIRED' }]);
+  expect(await frames(socket, 'AUTHENTICATE', { token: await token(true) })).toMatchObject([{ code: 'INVALID_TOKEN' }]);
+  await frames(socket, 'AUTHENTICATE', { token: await token() });
+  expect(await frames(socket, 'JOIN_CHANNEL', { channelId: 'gaming' })).toMatchObject([{ code: 'CHANNEL_FORBIDDEN' }]);
+  expect(await frames(socket, 'SEND_MESSAGE', { channelId: 'general', content: 'Hi' })).toMatchObject([{ code: 'JOIN_REQUIRED' }]);
+  await frames(socket, 'JOIN_CHANNEL', { channelId: 'general' });
+  for (let i = 0; i < 2; i++) await frames(socket, 'SEND_MESSAGE', { channelId: 'general', content: 'Hi' }, 2);
+  expect(await frames(socket, 'SEND_MESSAGE', { channelId: 'general', content: 'Hi' })).toMatchObject([{ code: 'RATE_LIMITED' }]);
+});
+
+it('rejects unlisted browser origins', async () => {
+  const socket = new WebSocket(url, { origin: 'https://example.org' });
+  const [error] = await once(socket, 'error');
+  expect(error).toHaveProperty('message', 'Unexpected server response: 403');
+});
