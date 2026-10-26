@@ -26,6 +26,9 @@ importers:
 
   apps/gateway:
     dependencies:
+      '@live-chat/aho-corasick':
+        specifier: workspace:*
+        version: link:../../packages/aho-corasick
       '@live-chat/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol

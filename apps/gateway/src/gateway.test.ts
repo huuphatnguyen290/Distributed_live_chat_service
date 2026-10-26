@@ -89,3 +89,12 @@ it('rejects unlisted browser origins', async () => {
   const [error] = await once(socket, 'error');
   expect(error).toHaveProperty('message', 'Unexpected server response: 403');
 });
+
+it('returns a moderation decision for a blocked message', async () => {
+  const socket = await open();
+  await frames(socket, 'AUTHENTICATE', { token: await token() });
+  await frames(socket, 'JOIN_CHANNEL', { channelId: 'general' });
+  const responses = await frames(socket, 'SEND_MESSAGE', { channelId: 'general', content: 'Here is a SPAM LINK' }, 2);
+  expect(responses).toContainEqual(expect.objectContaining({ type: 'MESSAGE_REJECTED', code: 'MODERATION_BLOCKED' }));
+  expect(responses).toContainEqual(expect.objectContaining({ type: 'MESSAGE_ACK' }));
+});

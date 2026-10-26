@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Duplex } from 'node:stream';
+import { compileModeration } from '@live-chat/aho-corasick';
 import { MAX_FRAME_BYTES, parseClientMessage } from '@live-chat/protocol';
 import type { ClientMessage, ServerMessage } from '@live-chat/protocol';
 import { TokenBucket, takeFrom } from '@live-chat/rate-limiter';
@@ -29,7 +30,8 @@ function rejectUpgrade(socket: Duplex, status: string) {
 
 export function createGateway(
   config: GatewayConfig,
-  { logger = true, backend = localBackend() }: { logger?: boolean; backend?: ChatBackend } = {},
+  { logger = true, backend = localBackend(compileModeration(config.MODERATION_PHRASES, config.MODERATION_ACTION)) }:
+    { logger?: boolean; backend?: ChatBackend } = {},
 ) {
   const app = Fastify({ logger });
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_FRAME_BYTES, perMessageDeflate: false });

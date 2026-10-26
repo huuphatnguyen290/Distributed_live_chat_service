@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@live-chat/aho-corasick": "workspace:*",
     "@live-chat/protocol": "workspace:*",
     "@live-chat/rate-limiter": "workspace:*",
     "fastify": "^5.7.0",
