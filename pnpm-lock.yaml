@@ -49,6 +49,8 @@ importers:
         specifier: ^8.18.0
         version: 8.18.2
 
+  packages/aho-corasick: {}
+
   packages/protocol:
     dependencies:
       zod:
