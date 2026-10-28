@@ -54,6 +54,8 @@ importers:
 
   packages/aho-corasick: {}
 
+  packages/consistent-hashing: {}
+
   packages/protocol:
     dependencies:
       zod:
