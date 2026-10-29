@@ -9,7 +9,10 @@
     "fastify": "^5.7.0",
     "jose": "^6.2.0",
     "ws": "^8.20.0",
-    "zod": "^4.3.0"
+    "zod": "^4.3.0",
+    "@live-chat/configuration": "workspace:*"
   },
-  "devDependencies": { "@types/ws": "^8.18.0" }
+  "devDependencies": {
+    "@types/ws": "^8.18.0"
+  }
 }
