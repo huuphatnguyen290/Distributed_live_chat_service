@@ -1,0 +1,50 @@
+name: live-chat
+
+x-nats: &nats
+  image: nats:2.14.10-alpine
+  command: ["-c", "/etc/nats/cluster.conf"]
+  restart: unless-stopped
+  cpus: 1.0
+  mem_limit: 512m
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz?js-enabled-only=true"]
+    interval: 2s
+    timeout: 2s
+    retries: 20
+
+x-nats-environment: &nats-environment
+  NATS_USERNAME: ${NATS_USERNAME:-chat}
+  NATS_PASSWORD: ${NATS_PASSWORD:?Set NATS_PASSWORD in .env}
+  NATS_ROUTE_PASSWORD: ${NATS_ROUTE_PASSWORD:?Set NATS_ROUTE_PASSWORD in .env}
+  NATS_ROUTE_1: nats://router:${NATS_ROUTE_PASSWORD}@nats-1:6222
+  NATS_ROUTE_2: nats://router:${NATS_ROUTE_PASSWORD}@nats-2:6222
+  NATS_ROUTE_3: nats://router:${NATS_ROUTE_PASSWORD}@nats-3:6222
+  NATS_ROUTE_4: nats://router:${NATS_ROUTE_PASSWORD}@nats-4:6222
+
+services:
+  nats-1:
+    <<: *nats
+    environment: { <<: *nats-environment, NATS_SERVER_NAME: nats-1 }
+    ports: ["127.0.0.1:4222:4222", "127.0.0.1:18222:8222"]
+    volumes: ["./infrastructure/nats/cluster.conf:/etc/nats/cluster.conf:ro", "nats-1:/data"]
+  nats-2:
+    <<: *nats
+    environment: { <<: *nats-environment, NATS_SERVER_NAME: nats-2 }
+    ports: ["127.0.0.1:4223:4222", "127.0.0.1:18223:8222"]
+    volumes: ["./infrastructure/nats/cluster.conf:/etc/nats/cluster.conf:ro", "nats-2:/data"]
+  nats-3:
+    <<: *nats
+    environment: { <<: *nats-environment, NATS_SERVER_NAME: nats-3 }
+    ports: ["127.0.0.1:4224:4222", "127.0.0.1:18224:8222"]
+    volumes: ["./infrastructure/nats/cluster.conf:/etc/nats/cluster.conf:ro", "nats-3:/data"]
+  nats-4:
+    <<: *nats
+    environment: { <<: *nats-environment, NATS_SERVER_NAME: nats-4 }
+    ports: ["127.0.0.1:4225:4222", "127.0.0.1:18225:8222"]
+    volumes: ["./infrastructure/nats/cluster.conf:/etc/nats/cluster.conf:ro", "nats-4:/data"]
+
+volumes:
+  nats-1:
+  nats-2:
+  nats-3:
+  nats-4:
