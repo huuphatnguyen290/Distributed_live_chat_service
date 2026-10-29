@@ -24,6 +24,30 @@ importers:
         specifier: ^4.1.0
         version: 4.1.12(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4))
 
+  apps/chat-worker:
+    dependencies:
+      '@live-chat/aho-corasick':
+        specifier: workspace:*
+        version: link:../../packages/aho-corasick
+      '@live-chat/configuration':
+        specifier: workspace:*
+        version: link:../../packages/configuration
+      '@live-chat/consistent-hashing':
+        specifier: workspace:*
+        version: link:../../packages/consistent-hashing
+      '@live-chat/nats-client':
+        specifier: workspace:*
+        version: link:../../packages/nats-client
+      '@live-chat/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      pino:
+        specifier: ^10.0.0
+        version: 10.4.0
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
   apps/gateway:
     dependencies:
       '@live-chat/aho-corasick':
