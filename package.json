@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.9",
-  "engines": {
-    "node": ">=24"
-  },
+  "engines": { "node": ">=24" },
   "scripts": {
     "dev": "node --env-file-if-exists=.env apps/gateway/src/main.ts",
+    "nats:setup": "node --env-file-if-exists=.env packages/nats-client/src/setup.ts",
+    "worker": "node --env-file-if-exists=.env apps/chat-worker/src/main.ts",
     "token": "node --env-file-if-exists=.env apps/gateway/src/dev-token.ts",
     "chat": "node apps/gateway/src/chat-client.ts",
     "benchmark:moderation": "node --expose-gc benchmarks/moderation/run.ts",
@@ -15,9 +15,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "nats:setup": "node --env-file-if-exists=.env packages/nats-client/src/setup.ts",
-    "worker": "node --env-file-if-exists=.env apps/chat-worker/src/main.ts"
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

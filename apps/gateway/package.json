@@ -4,16 +4,15 @@
   "type": "module",
   "dependencies": {
     "@live-chat/aho-corasick": "workspace:*",
+    "@live-chat/nats-client": "workspace:*",
+    "@live-chat/chat-worker": "workspace:*",
+    "@live-chat/configuration": "workspace:*",
     "@live-chat/protocol": "workspace:*",
     "@live-chat/rate-limiter": "workspace:*",
     "fastify": "^5.7.0",
     "jose": "^6.2.0",
     "ws": "^8.20.0",
-    "zod": "^4.3.0",
-    "@live-chat/configuration": "workspace:*",
-    "@live-chat/nats-client": "workspace:*"
+    "zod": "^4.3.0"
   },
-  "devDependencies": {
-    "@types/ws": "^8.18.0"
-  }
+  "devDependencies": { "@types/ws": "^8.18.0" }
 }
