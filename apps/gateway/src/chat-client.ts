@@ -17,6 +17,7 @@ let retry: NodeJS.Timeout | undefined;
 let attempts = 0;
 let stopped = false;
 let joined = false;
+let joinedBefore = false;
 let cursor = 0;
 let resumeRequest: string | undefined;
 
@@ -46,7 +47,7 @@ function connect() {
     }
     switch (frame.type) {
       case 'AUTHENTICATED':
-        if (cursor === 0) join();
+        if (!joinedBefore) join();
         else {
           resumeRequest = randomUUID();
           send({ type: 'RESUME_SESSION', requestId: resumeRequest, channels: [{ channelId, afterSequence: cursor }] });
@@ -56,6 +57,7 @@ function connect() {
       case 'SESSION_RESUMED':
         attempts = 0;
         joined = true;
+        joinedBefore = true;
         console.error('Joined ' + channelId);
         break;
       case 'CHAT_MESSAGE':
