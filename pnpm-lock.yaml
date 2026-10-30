@@ -56,6 +56,9 @@ importers:
       '@live-chat/configuration':
         specifier: workspace:*
         version: link:../../packages/configuration
+      '@live-chat/nats-client':
+        specifier: workspace:*
+        version: link:../../packages/nats-client
       '@live-chat/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol

@@ -5,10 +5,12 @@ export type RoomEvent =
   | { message: ChatMessage }
   | { message: Extract<ServerMessage, { type: 'MESSAGE_REJECTED' }>; userId: string };
 export type RoomSubscription = { ready: Promise<void>; unsubscribe(): void };
+export type ReplayResult = { messages: ChatMessage[] } | { code: 'REPLAY_GAP' | 'REPLAY_LIMIT' | 'INVALID_CURSOR' };
 
 export interface ChatBackend {
   submit(message: IngressMessage): Promise<'received' | 'persisted'>;
   subscribe(channelId: string, listener: (event: RoomEvent) => void): RoomSubscription;
+  replay?(channelId: string, after: number, reserve: (bytes: number) => boolean): Promise<ReplayResult>;
 }
 
 export function localBackend(moderate: (content: string) => ModerationResult): ChatBackend {

@@ -14,7 +14,7 @@ type Room<Member> = {
 export function createRooms<Member>(
   config: GatewayConfig,
   backend: ChatBackend,
-  broadcast: (viewers: Set<Member>, event: RoomEvent) => void,
+  broadcast: (channelId: string, viewers: Set<Member>, event: RoomEvent) => void,
 ) {
   const rooms = new Map<string, Room<Member>>();
   for (const id of config.CHANNEL_IDS) {
@@ -30,7 +30,7 @@ export function createRooms<Member>(
       id, name, createdAt, viewers: viewers.size,
     })),
     async join(room: Room<Member>, member: Member) {
-      room.subscription ??= backend.subscribe(room.id, (event) => broadcast(room.viewers, event));
+      room.subscription ??= backend.subscribe(room.id, (event) => broadcast(room.id, room.viewers, event));
       room.viewers.add(member);
       await room.subscription.ready;
     },

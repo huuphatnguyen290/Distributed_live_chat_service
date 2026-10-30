@@ -10,7 +10,8 @@
     "jose": "^6.2.0",
     "ws": "^8.20.0",
     "zod": "^4.3.0",
-    "@live-chat/configuration": "workspace:*"
+    "@live-chat/configuration": "workspace:*",
+    "@live-chat/nats-client": "workspace:*"
   },
   "devDependencies": {
     "@types/ws": "^8.18.0"
