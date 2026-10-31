@@ -1,7 +1,7 @@
-import { randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import type { Duplex } from 'node:stream';
 import { compileModeration } from '@live-chat/aho-corasick';
-import { MAX_FRAME_BYTES, parseClientMessage } from '@live-chat/protocol';
+import { MAX_CONTENT_BYTES, MAX_FRAME_BYTES, parseClientMessage } from '@live-chat/protocol';
 import type { ClientMessage, ServerMessage } from '@live-chat/protocol';
 import { TokenBucket, takeFrom } from '@live-chat/rate-limiter';
 import Fastify from 'fastify';
@@ -10,7 +10,7 @@ import type { RawData } from 'ws';
 import { createAuthenticator } from './auth.ts';
 import type { Identity } from './auth.ts';
 import { localBackend } from './backend.ts';
-import type { ChatBackend } from './backend.ts';
+import type { ChatBackend, RoomEvent } from './backend.ts';
 import type { GatewayConfig } from './config.ts';
 import { createRooms } from './rooms.ts';
 
@@ -18,6 +18,9 @@ type Connection = {
   socket: WebSocket;
   identity?: Identity;
   channels: Set<string>;
+  cursors: Map<string, number>;
+  replaying: Map<string, RoomEvent[]>;
+  replayBytes: number;
   frames: TokenBucket;
   sends: TokenBucket;
   alive: boolean;
@@ -28,9 +31,14 @@ function rejectUpgrade(socket: Duplex, status: string) {
   socket.end('HTTP/1.1 ' + status + '\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
 }
 
+function requestMessageId(userId: string, channelId: string, requestId: string): string {
+  const hash = createHash('sha256').update(JSON.stringify([userId, channelId, requestId])).digest('hex');
+  return [hash.slice(0, 8), hash.slice(8, 12), '8' + hash.slice(13, 16), '8' + hash.slice(17, 20), hash.slice(20, 32)].join('-');
+}
+
 export function createGateway(
   config: GatewayConfig,
-  { logger = true, backend = localBackend(compileModeration(config.MODERATION_PHRASES, config.MODERATION_ACTION)) }:
+  { logger = true, backend = localBackend(compileModeration(config.MODERATION_PHRASES, config.MODERATION_ACTION, MAX_CONTENT_BYTES)) }:
     { logger?: boolean; backend?: ChatBackend } = {},
 ) {
   const app = Fastify({ logger });
@@ -51,12 +59,28 @@ export function createGateway(
     connection.socket.send(frame);
   }
 
-  const rooms = createRooms<Connection>(config, backend, (viewers, event) => {
+  function deliver(connection: Connection, channelId: string, event: RoomEvent, frame: string) {
+    if (event.message.type === 'CHAT_MESSAGE') {
+      if (event.message.sequence <= (connection.cursors.get(channelId) ?? 0)) return;
+      connection.cursors.set(channelId, event.message.sequence);
+    }
+    send(connection, frame);
+  }
+
+  const rooms = createRooms<Connection>(config, backend, (channelId, viewers, event) => {
     const frame = JSON.stringify(event.message);
     const now = Date.now();
     for (const viewer of viewers) {
-      if (viewer.identity && viewer.identity.expiresAt > now &&
-        (!('userId' in event) || event.userId === viewer.identity.userId)) send(viewer, frame);
+      if (!viewer.identity || viewer.identity.expiresAt <= now ||
+        ('userId' in event && event.userId !== viewer.identity.userId)) continue;
+      const replaying = viewer.replaying.get(channelId);
+      if (replaying) {
+        viewer.replayBytes += Buffer.byteLength(frame);
+        if (viewer.replayBytes > config.MAX_BUFFERED_BYTES) viewer.socket.terminate();
+        else replaying.push(event);
+      } else {
+        deliver(viewer, channelId, event, frame);
+      }
     }
   });
 
@@ -66,8 +90,62 @@ export function createGateway(
 
   function leave(connection: Connection, channelId: string) {
     connection.channels.delete(channelId);
+    connection.cursors.delete(channelId);
+    connection.replaying.delete(channelId);
     const room = rooms.get(channelId);
     if (room) rooms.leave(room, connection);
+  }
+
+  async function resume(connection: Connection, identity: Identity, message: Extract<ClientMessage, { type: 'RESUME_SESSION' }>) {
+    const replay = backend.replay;
+    if (!replay) return 'REPLAY_UNAVAILABLE';
+    const requested = new Set(message.channels.map(({ channelId }) => channelId));
+    if (requested.size !== message.channels.length) return 'DUPLICATE_CHANNEL';
+    if (connection.channels.size + requested.size > config.MAX_CHANNELS_PER_CONNECTION) return 'CHANNEL_LIMIT';
+    const selections = message.channels.map(({ channelId, afterSequence }) => ({
+      channelId, afterSequence, room: rooms.get(channelId),
+    }));
+    for (const { channelId, room } of selections) {
+      if (!room) return 'UNKNOWN_CHANNEL';
+      if (identity.channels !== '*' && !identity.channels.has(channelId)) return 'CHANNEL_FORBIDDEN';
+      if (connection.channels.has(channelId)) return 'ALREADY_JOINED';
+    }
+
+    let completed = false;
+    try {
+      for (const { channelId, afterSequence } of selections) {
+        connection.channels.add(channelId);
+        connection.cursors.set(channelId, afterSequence);
+        connection.replaying.set(channelId, []);
+      }
+      await Promise.all(selections.map(({ room }) => rooms.join(room!, connection)));
+      let remaining = config.MAX_BUFFERED_BYTES;
+      const reserve = (bytes: number) => {
+        if (bytes > remaining) return false;
+        remaining -= bytes;
+        return true;
+      };
+      const replays = await Promise.all(selections.map(({ channelId, afterSequence }) => replay(channelId, afterSequence, reserve)));
+      for (const result of replays) if ('code' in result) return result.code;
+      if (connection.socket.readyState !== WebSocket.OPEN) return 'CONNECTION_CLOSED';
+      if (identity.expiresAt <= Date.now()) return 'AUTH_REQUIRED';
+
+      for (let i = 0; i < selections.length; i++) {
+        const { channelId } = selections[i]!;
+        const result = replays[i]!;
+        if ('messages' in result) {
+          for (const item of result.messages) deliver(connection, channelId, { message: item }, JSON.stringify(item));
+        }
+        for (const event of connection.replaying.get(channelId) ?? []) {
+          deliver(connection, channelId, event, JSON.stringify(event.message));
+        }
+        connection.replaying.delete(channelId);
+      }
+      completed = true;
+    } finally {
+      connection.replayBytes = 0;
+      if (!completed) for (const channelId of requested) leave(connection, channelId);
+    }
   }
 
   async function handle(connection: Connection, message: ClientMessage, authTimer: NodeJS.Timeout) {
@@ -85,7 +163,10 @@ export function createGateway(
     }
     const identity = connection.identity;
     if (!identity || identity.expiresAt <= Date.now()) return error('AUTH_REQUIRED');
-    if (message.type === 'RESUME_SESSION') return error('REPLAY_UNAVAILABLE');
+    if (message.type === 'RESUME_SESSION') {
+      const failure = await resume(connection, identity, message);
+      return failure ? error(failure) : reply(connection, { type: 'SESSION_RESUMED', requestId });
+    }
 
     const { channelId } = message;
     const room = rooms.get(channelId);
@@ -116,7 +197,7 @@ export function createGateway(
       perUser.set(identity.userId, userLimit);
     }
     if (!takeFrom([connection.sends, userLimit, room.limit])) return error('RATE_LIMITED');
-    const messageId = randomUUID();
+    const messageId = requestMessageId(identity.userId, channelId, requestId);
     const stage = await backend.submit({
       messageId, requestId, channelId, userId: identity.userId, username: identity.username,
       content: message.content, timestamp: Date.now(),
@@ -126,7 +207,7 @@ export function createGateway(
 
   function accept(socket: WebSocket, ip: string) {
     const connection: Connection = {
-      socket, channels: new Set(), alive: true,
+      socket, channels: new Set(), cursors: new Map(), replaying: new Map(), replayBytes: 0, alive: true,
       frames: new TokenBucket(40, 80),
       sends: new TokenBucket(config.SEND_RATE, config.SEND_BURST),
     };
@@ -196,11 +277,14 @@ export function createGateway(
 
   app.get('/healthz', async () => ({ status: 'ok' }));
   app.get('/channels', async () => rooms.list());
+  function disconnectViewers() {
+    for (const connection of sockets) connection.socket.terminate();
+  }
   app.addHook('preClose', async () => {
     closing = true;
     clearInterval(heartbeat);
-    for (const connection of sockets) connection.socket.terminate();
+    disconnectViewers();
     await new Promise<void>((resolve) => wss.close(() => resolve()));
   });
-  return { app };
+  return { app, disconnectViewers };
 }

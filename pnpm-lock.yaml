@@ -24,11 +24,44 @@ importers:
         specifier: ^4.1.0
         version: 4.1.12(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4))
 
+  apps/chat-worker:
+    dependencies:
+      '@live-chat/aho-corasick':
+        specifier: workspace:*
+        version: link:../../packages/aho-corasick
+      '@live-chat/configuration':
+        specifier: workspace:*
+        version: link:../../packages/configuration
+      '@live-chat/consistent-hashing':
+        specifier: workspace:*
+        version: link:../../packages/consistent-hashing
+      '@live-chat/nats-client':
+        specifier: workspace:*
+        version: link:../../packages/nats-client
+      '@live-chat/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      pino:
+        specifier: ^10.0.0
+        version: 10.4.0
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
   apps/gateway:
     dependencies:
       '@live-chat/aho-corasick':
         specifier: workspace:*
         version: link:../../packages/aho-corasick
+      '@live-chat/chat-worker':
+        specifier: workspace:*
+        version: link:../chat-worker
+      '@live-chat/configuration':
+        specifier: workspace:*
+        version: link:../../packages/configuration
+      '@live-chat/nats-client':
+        specifier: workspace:*
+        version: link:../../packages/nats-client
       '@live-chat/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
@@ -54,7 +87,31 @@ importers:
 
   packages/aho-corasick: {}
 
+  packages/configuration:
+    dependencies:
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
   packages/consistent-hashing: {}
+
+  packages/nats-client:
+    dependencies:
+      '@live-chat/consistent-hashing':
+        specifier: workspace:*
+        version: link:../consistent-hashing
+      '@live-chat/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@nats-io/jetstream':
+        specifier: ^3.0.0
+        version: 3.5.0
+      '@nats-io/transport-node':
+        specifier: ^3.0.0
+        version: 3.5.0
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
 
   packages/protocol:
     dependencies:
@@ -157,6 +214,26 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@nats-io/jetstream@3.5.0':
+    resolution: {integrity: sha512-+auzo9mYvcsqq+H1ZBdSslkiPF96W4zbqpAT9Ni6ComcaA+j9cLpGGYYWpDqJCRrArZ8AxVAYvd7IxukZ/9z7w==}
+    engines: {node: '>= 22'}
+
+  '@nats-io/nats-core@3.5.0':
+    resolution: {integrity: sha512-iHsKhlzINdpL27pxvbHhBLRs4mnAKDfYrXMReBDNqvhKb/yVxz+Vz2rXujBAUiMsfOXFzixUK4Uu/qNnDRjZvA==}
+    engines: {node: '>= 22'}
+
+  '@nats-io/nkeys@2.1.0':
+    resolution: {integrity: sha512-vLMgwfPouG2Utp3hHUfdmMVEGEQ202tLES/pOAOfTJR5hwWGymm2mKuo3UMYv9kNw7awpcTBfEAljFqZcFm1lA==}
+    engines: {node: '>=18.0.0'}
+
+  '@nats-io/nuid@3.1.0':
+    resolution: {integrity: sha512-NC+JksVZl0zwpwsO6aIvsivqcqzgI2db0gCris/bSdZx56CdyniphijTfcjieUpR4HwZEiiid67NEviQ16sveA==}
+    engines: {node: '>= 20'}
+
+  '@nats-io/transport-node@3.5.0':
+    resolution: {integrity: sha512-5Ebt62tnQsrrb3p+aHJt0+zRHAkxbUhhD+8HnHNBTYRgXJ2X2LgvOD19EiiAISdW7yR4IQSmsdvpfX+I5oG5ew==}
+    engines: {node: '>= 22'}
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -922,6 +999,9 @@ packages:
     peerDependencies:
       typescript: '>=4.8.4'
 
+  tweetnacl@1.0.3:
+    resolution: {integrity: sha512-6rt+RN7aOi1nGMyC4Xa5DdYiukl2UWCbcJft7YhxReBGQD7OAM8Pbxw6YMo4r2diNEA8FEmu32YOn9rhaiE5yw==}
+
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
     engines: {node: '>= 0.8.0'}
@@ -1157,6 +1237,27 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@nats-io/jetstream@3.5.0':
+    dependencies:
+      '@nats-io/nats-core': 3.5.0
+
+  '@nats-io/nats-core@3.5.0':
+    dependencies:
+      '@nats-io/nkeys': 2.1.0
+      '@nats-io/nuid': 3.1.0
+
+  '@nats-io/nkeys@2.1.0':
+    dependencies:
+      tweetnacl: 1.0.3
+
+  '@nats-io/nuid@3.1.0': {}
+
+  '@nats-io/transport-node@3.5.0':
+    dependencies:
+      '@nats-io/nats-core': 3.5.0
+      '@nats-io/nkeys': 2.1.0
+      '@nats-io/nuid': 3.1.0
 
   '@oxc-project/types@0.160.0': {}
 
@@ -1875,6 +1976,8 @@ snapshots:
   ts-api-utils@2.5.0(typescript@5.9.3):
     dependencies:
       typescript: 5.9.3
+
+  tweetnacl@1.0.3: {}
 
   type-check@0.4.0:
     dependencies:
