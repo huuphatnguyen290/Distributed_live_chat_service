@@ -4,12 +4,14 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./ownership": "./src/ownership.ts"
+    "./ownership": "./src/ownership.ts",
+    "./control": "./src/control.ts"
   },
   "dependencies": {
     "@live-chat/protocol": "workspace:*",
     "@live-chat/consistent-hashing": "workspace:*",
     "@nats-io/jetstream": "^3.0.0",
+    "@nats-io/kv": "^3.0.0",
     "@nats-io/transport-node": "^3.0.0",
     "zod": "^4.3.0"
   }
