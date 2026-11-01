@@ -1,0 +1,9 @@
+{
+  "name": "@live-chat/coordinator",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@live-chat/nats-client": "workspace:*",
+    "pino": "^10.0.0"
+  }
+}
