@@ -5,7 +5,6 @@
   "exports": "./src/worker.ts",
   "dependencies": {
     "@live-chat/aho-corasick": "workspace:*",
-    "@live-chat/consistent-hashing": "workspace:*",
     "@live-chat/configuration": "workspace:*",
     "@live-chat/protocol": "workspace:*",
     "@live-chat/nats-client": "workspace:*",

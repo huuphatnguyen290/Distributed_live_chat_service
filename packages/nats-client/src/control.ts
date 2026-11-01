@@ -66,21 +66,23 @@ export async function openControl(bus: Bus, replicas: number, settings: ControlS
   ]);
   return {
     streams: ['KV_' + membershipBucket, 'KV_' + planBucket],
-    newRegistration(id: string) {
+    newRegistration(id: string, partitions: number) {
       const token = randomUUID();
-      const key = workerIdSchema.parse(id) + '.' + token;
+      const key = workerIdSchema.parse(id) + '.' + partitions + '.' + token;
       return {
         token,
         renew: () => membership.put(key, encode({ id, token })),
         close: () => membership.delete(key),
       };
     },
-    async members(): Promise<Member[]> {
-      // Worker IDs and boot tokens are encoded in the keys so a snapshot needs no extra reads.
+    async members(partitions: number): Promise<Member[]> {
+      // Keys carry identity and partition count so a snapshot needs no extra value reads.
       const members: Member[] = [];
       for await (const key of await membership.keys()) {
-        const [id, token] = key.split('.', 2);
-        if (id && token) members.push({ id: workerIdSchema.parse(id), token: z.uuid().parse(token) });
+        const [id, count, token] = key.split('.');
+        if (id && Number(count) === partitions && token) {
+          members.push({ id: workerIdSchema.parse(id), token: z.uuid().parse(token) });
+        }
       }
       return members;
     },
@@ -118,7 +120,7 @@ export function startCoordinator(
         if (current && current.assignments.length !== partitions) {
           throw new Error('The logical partition count cannot change within a namespace');
         }
-        const next = assignPartitions(await control.members(), partitions, settings.virtualNodes);
+        const next = assignPartitions(await control.members(partitions), partitions, settings.virtualNodes);
         if (JSON.stringify(current?.assignments) !== JSON.stringify(next.assignments) ||
             JSON.stringify(current?.members) !== JSON.stringify(next.members)) {
           await control.writePlan(next, current?.version ?? 0);
