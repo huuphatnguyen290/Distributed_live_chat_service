@@ -2,7 +2,10 @@
   "name": "@live-chat/nats-client",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ownership": "./src/ownership.ts"
+  },
   "dependencies": {
     "@live-chat/protocol": "workspace:*",
     "@live-chat/consistent-hashing": "workspace:*",

@@ -6,6 +6,7 @@ import {
 } from '@nats-io/jetstream';
 import { connect, nanos } from '@nats-io/transport-node';
 import { z } from 'zod';
+import type { StreamConfig } from '@nats-io/jetstream';
 
 const busConfigSchema = z.object({
   NATS_URLS: z.string().min(1).transform((urls) => urls.split(',').map((url) => url.trim()))
@@ -96,13 +97,22 @@ export async function provision(bus: Bus, config: BusConfig) {
     retention: RetentionPolicy.Workqueue, discard: DiscardPolicy.New,
     max_age: nanos(dayMs), max_bytes: 256 * 1024 * 1024, duplicate_window: nanos(2 * 60 * 1000),
   });
-  await bus.manager.streams.add({
-    ...common, name: bus.outcomes, subjects: [bus.prefix + '.outcome.*.*'],
+  const outcomes = {
+    ...common, name: bus.outcomes, subjects: [bus.prefix + '.outcome.*.*', bus.prefix + '.owner.*.*'],
     retention: RetentionPolicy.Limits, discard: DiscardPolicy.New,
     max_age: nanos(dayMs * 2), max_bytes: 512 * 1024 * 1024, max_msgs_per_subject: 1,
     discard_new_per_subject: true,
     republish: { src: bus.prefix + '.outcome.*.*', dest: bus.prefix + '.live.{{wildcard(1)}}.{{wildcard(2)}}' },
-  });
+  } satisfies Partial<StreamConfig>;
+  try {
+    const existing = await bus.manager.streams.info(bus.outcomes);
+    if (!existing.config.subjects.includes(bus.prefix + '.owner.*.*')) {
+      await bus.manager.streams.update(bus.outcomes, { subjects: outcomes.subjects });
+    }
+  } catch (error) {
+    if (!isJetStreamError(error, JetStreamApiCodes.StreamNotFound)) throw error;
+    await bus.manager.streams.add(outcomes);
+  }
   await bus.manager.streams.add({
     ...common, name: bus.deadLetters, subjects: [bus.prefix + '.dead.*'],
     retention: RetentionPolicy.Limits, discard: DiscardPolicy.Old,
