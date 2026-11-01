@@ -68,7 +68,7 @@ export async function connectBus(config: BusConfig) {
     const js = jetstream(connection, { timeout: config.NATS_TIMEOUT_MS });
     const prefix = config.NATS_NAMESPACE;
     return {
-      connection, manager, js, prefix,
+      connection, manager, js, prefix, partitions: config.CHAT_PARTITIONS,
       ingress: prefix + '_INGRESS', outcomes: prefix + '_OUTCOMES', deadLetters: prefix + '_DEAD',
       partition: (channelId: string) => partitionFor(channelId, config.CHAT_PARTITIONS),
       ingressSubject: (partition: number) => prefix + '.ingress.' + partition,
