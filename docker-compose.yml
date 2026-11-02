@@ -42,9 +42,16 @@ services:
     environment: { <<: *nats-environment, NATS_SERVER_NAME: nats-4 }
     ports: ["127.0.0.1:4225:4222", "127.0.0.1:18225:8222"]
     volumes: ["./infrastructure/nats/cluster.conf:/etc/nats/cluster.conf:ro", "nats-4:/data"]
+  nats-5:
+    <<: *nats
+    profiles: ["scale"]
+    environment: { <<: *nats-environment, NATS_SERVER_NAME: nats-5 }
+    ports: ["127.0.0.1:4226:4222", "127.0.0.1:18226:8222"]
+    volumes: ["./infrastructure/nats/cluster.conf:/etc/nats/cluster.conf:ro", "nats-5:/data"]
 
 volumes:
   nats-1:
   nats-2:
   nats-3:
   nats-4:
+  nats-5:
