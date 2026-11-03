@@ -39,3 +39,11 @@ One worker can own all 64 logical partitions. Add capacity by starting another `
 When upgrading from the initial static worker deployment, stop the old workers first and rerun `pnpm nats:setup` before starting the coordinator and managed workers. Start all services in a namespace with the same `CHAT_PARTITIONS` and coordination settings.
 
 With the cluster running, run `RUN_NATS_TESTS=1 pnpm test` to exercise durable delivery, replay, fencing, and worker handoff. Set `NATS_USERNAME`, `NATS_PASSWORD`, and `NATS_URLS` in the shell first. On PowerShell, enable the suite using `$env:RUN_NATS_TESTS = '1'`. Broker tests create and clean up streams in randomized namespaces.
+
+## Measured performance
+
+The local three-gateway lab held **10,000 simultaneous viewers** for a 20-second measurement at 100 input messages/s. All 200,000 expected deliveries arrived, with **15.65 ms p99** latency. A separate live run added a fifth worker and broker and delivered all 24,000 expected messages while ownership moved.
+
+Run `pnpm benchmark:lab` against a running local broker cluster, or `pnpm benchmark:websocket --urls ws://127.0.0.1:8080/ws` against an existing chat deployment. The latter workload uses rooms named `load-0`, `load-1`, and so on. See the [benchmark guide](docs/BENCHMARKS.md) for commands, fault results, and measurement limits.
+
+Set `METRICS_ENABLED=true` to expose Prometheus-format connection, delivery, ingress, buffering, CPU, and memory measurements at `GET /metrics`.
