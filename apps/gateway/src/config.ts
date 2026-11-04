@@ -20,6 +20,7 @@ const configSchema = z.object({
   MAX_BUFFERED_BYTES: positiveInt.default(131072),
   HEARTBEAT_MS: positiveInt.default(15000),
   AUTH_TIMEOUT_MS: positiveInt.default(5000),
+  METRICS_ENABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   SEND_RATE: positiveInt.default(5),
   SEND_BURST: positiveInt.default(10),
   CHANNEL_SEND_RATE: positiveInt.default(300),
