@@ -42,6 +42,15 @@ export class HashRing {
     return [...this.nodes.keys()].sort();
   }
 
+  samplePoints(limit: number): { worker: string; position: number }[] {
+    if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('Invalid point sample size');
+    const count = Math.min(limit, this.points.length);
+    return Array.from({ length: count }, (_, index) => {
+      const { hash, nodeId } = this.points[Math.floor(index * this.points.length / count)]!;
+      return { worker: nodeId, position: Number(hash >> 11n) / 2 ** 53 };
+    });
+  }
+
   getNode(channelId: string): string {
     if (!this.points.length) throw new Error('Hash ring has no nodes');
     const hash = this.hash(channelId);

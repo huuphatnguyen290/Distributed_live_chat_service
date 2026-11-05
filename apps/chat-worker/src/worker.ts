@@ -5,8 +5,9 @@ import type { Bus } from '@live-chat/nats-client';
 import { publishOutcome } from '@live-chat/nats-client/ownership';
 import { ingressSchema, MAX_CONTENT_BYTES } from '@live-chat/protocol';
 import pino from 'pino';
+import type { WorkerMetrics } from './metrics.ts';
 
-export function createPartitionProcessor(bus: Bus, phrases: string[], action: ModerationAction) {
+export function createPartitionProcessor(bus: Bus, phrases: string[], action: ModerationAction, metrics?: WorkerMetrics) {
   const logger = pino({ name: 'chat-worker' });
   const moderate = compileModeration(phrases, action, MAX_CONTENT_BYTES);
   return async function start(partition: number, fence?: number) {
@@ -27,15 +28,25 @@ export function createPartitionProcessor(bus: Bus, phrases: string[], action: Mo
             }), { msgID: String(message.seq), expect: { streamName: bus.deadLetters } });
           } else {
             const ingress = parsed.data;
+            const started = metrics ? performance.now() : 0;
             const decision = moderate(ingress.content);
+            if (metrics) metrics.recordModeration(decision.status, (performance.now() - started) / 1000);
             const outcome = { ...ingress, status: decision.status, content: decision.status === 'blocked' ? '' : decision.content };
             if (await publishOutcome(bus, partition, outcome, fence) === 'fenced') {
               message.nak();
               return;
             }
           }
-          if (!(await message.ackAck())) logger.warn({ partition }, 'Ingress acknowledgment was not confirmed');
+          const confirmed = await message.ackAck().catch((error: unknown) => {
+            metrics?.recordAckFailure();
+            throw error;
+          });
+          if (!confirmed) {
+            metrics?.recordAckFailure();
+            logger.warn({ partition }, 'Ingress acknowledgment was not confirmed');
+          }
         } catch {
+          metrics?.recordRetry();
           const delay = Math.min(5000, 100 * 2 ** Math.min(message.info.deliveryCount - 1, 8));
           logger.warn({ partition, sequence: message.seq, delay }, 'Retrying ingress processing');
           message.nak(delay);

@@ -119,10 +119,10 @@ async function stop(child: ChildProcessWithoutNullStreams, signal: NodeJS.Signal
 let stopMonitor = () => {};
 try {
   await provision(bus, config);
-  const coordinator = start('apps/coordinator/src/main.ts');
+  const coordinator = start('apps/coordinator/src/main.ts', { OPS_PORT: '0' });
   await awaitOutput(coordinator, /Worker coordinator started/);
   const workers = ['worker-1', 'worker-2', 'worker-3', 'worker-4'].map((WORKER_ID) =>
-    start('apps/chat-worker/src/main.ts', { WORKER_ID }));
+    start('apps/chat-worker/src/main.ts', { WORKER_ID, WORKER_METRICS_PORT: '0' }));
   const initial = await waitForPlacement(4);
   const urls = await Promise.all(Array.from({ length: 3 }, async (_, index) => {
     const gateway = start('apps/gateway/src/main.ts', { PORT: String(basePort ? basePort + index : 0) });
@@ -144,7 +144,7 @@ try {
           brokerAdded = true;
           await docker('--profile', 'scale', 'up', '-d', '--wait', '--wait-timeout', '30', 'nats-5');
         }
-        const fifth = start('apps/chat-worker/src/main.ts', { WORKER_ID: 'worker-5' });
+        const fifth = start('apps/chat-worker/src/main.ts', { WORKER_ID: 'worker-5', WORKER_METRICS_PORT: '0' });
         const registration = await awaitOutput(fifth, /worker-5 registered as ([a-f0-9-]+)/);
         const scaled = await waitForPlacement(5);
         const moved = scaled.assignments.filter((owner, index) => owner !== initial.assignments[index]).length;
