@@ -10,6 +10,8 @@
     "nats:wait": "node --env-file-if-exists=.env packages/nats-client/src/ready.ts",
     "worker": "node --env-file-if-exists=.env apps/chat-worker/src/main.ts",
     "coordinator": "node --env-file-if-exists=.env apps/coordinator/src/main.ts",
+    "dashboard": "pnpm --filter @live-chat/dashboard dev",
+    "build:dashboard": "pnpm --filter @live-chat/dashboard build",
     "token": "node --env-file-if-exists=.env apps/gateway/src/dev-token.ts",
     "chat": "node apps/gateway/src/chat-client.ts",
     "benchmark:moderation": "node --expose-gc benchmarks/moderation/run.ts",
