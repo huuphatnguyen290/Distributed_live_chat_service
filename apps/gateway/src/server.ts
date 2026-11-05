@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { isIP } from 'node:net';
+import { createHistogram } from 'node:perf_hooks';
 import type { Duplex } from 'node:stream';
 import { compileModeration } from '@live-chat/aho-corasick';
 import { MAX_CONTENT_BYTES, MAX_FRAME_BYTES, parseClientMessage } from '@live-chat/protocol';
@@ -38,8 +40,8 @@ function requestMessageId(userId: string, channelId: string, requestId: string):
 
 export function createGateway(
   config: GatewayConfig,
-  { logger = true, backend = localBackend(compileModeration(config.MODERATION_PHRASES, config.MODERATION_ACTION, MAX_CONTENT_BYTES)) }:
-    { logger?: boolean; backend?: ChatBackend } = {},
+  { logger = true, ready = () => true, backend = localBackend(compileModeration(config.MODERATION_PHRASES, config.MODERATION_ACTION, MAX_CONTENT_BYTES)) }:
+    { logger?: boolean; ready?: () => boolean; backend?: ChatBackend } = {},
 ) {
   const app = Fastify({ logger });
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_FRAME_BYTES, perMessageDeflate: false });
@@ -49,6 +51,10 @@ export function createGateway(
   const origins = new Set(config.WS_ORIGINS);
   const authenticate = createAuthenticator(config);
   const counters = { ingress: 0, persisted: 0, deliveries: 0, slow: 0 };
+  const latency = createHistogram();
+  const delayBuckets = [0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.15, 0.25, 0.5, 1];
+  const delayCounts = new Uint32Array(delayBuckets.length + 1);
+  let delaySum = 0;
   let closing = false;
 
   function send(connection: Connection, frame: string) {
@@ -73,6 +79,7 @@ export function createGateway(
   const rooms = createRooms<Connection>(config, backend, (channelId, viewers, event) => {
     const frame = JSON.stringify(event.message);
     const now = Date.now();
+    const before = counters.deliveries;
     for (const viewer of viewers) {
       if (!viewer.identity || viewer.identity.expiresAt <= now ||
         ('userId' in event && event.userId !== viewer.identity.userId)) continue;
@@ -84,6 +91,14 @@ export function createGateway(
       } else {
         deliver(viewer, channelId, event, frame);
       }
+    }
+    if (config.METRICS_ENABLED && event.message.type === 'CHAT_MESSAGE' && counters.deliveries > before) {
+      const milliseconds = Math.max(0, now - event.message.timestamp);
+      const seconds = milliseconds / 1000;
+      latency.record(Math.max(1, milliseconds * 1_000_000));
+      delaySum += seconds;
+      const bucket = delayBuckets.findIndex((limit) => seconds <= limit);
+      delayCounts[bucket < 0 ? delayBuckets.length : bucket]!++;
     }
   });
 
@@ -258,8 +273,11 @@ export function createGateway(
     if (request.headers.origin !== undefined && !origins.has(request.headers.origin)) {
       return rejectUpgrade(socket, '403 Forbidden');
     }
-    const ip = request.socket.remoteAddress ?? 'unknown';
-    if (closing || sockets.size >= config.MAX_CONNECTIONS || (perIp.get(ip) ?? 0) >= config.MAX_CONNECTIONS_PER_IP) {
+    const forwarded = request.headers['x-real-ip'];
+    const ip = config.TRUST_EDGE_PROXY && typeof forwarded === 'string' && isIP(forwarded)
+      ? forwarded
+      : request.socket.remoteAddress ?? 'unknown';
+    if (closing || !ready() || sockets.size >= config.MAX_CONNECTIONS || (perIp.get(ip) ?? 0) >= config.MAX_CONNECTIONS_PER_IP) {
       return rejectUpgrade(socket, '503 Service Unavailable');
     }
     wss.handleUpgrade(request, socket, head, (ws) => accept(ws, ip));
@@ -281,6 +299,8 @@ export function createGateway(
   heartbeat.unref();
 
   app.get('/healthz', async () => ({ status: 'ok' }));
+  app.get('/readyz', async (_request, response) =>
+    ready() && !closing ? { status: 'ready' } : response.code(503).send({ status: 'unavailable' }));
   app.get('/channels', async () => rooms.list());
   if (config.METRICS_ENABLED) {
     app.get('/metrics', async (_request, response) => {
@@ -296,11 +316,20 @@ export function createGateway(
         chat_gateway_deliveries_total: counters.deliveries,
         process_resident_memory_bytes: process.memoryUsage.rss(),
         process_cpu_seconds_total: (cpu.user + cpu.system) / 1_000_000,
+        ...(latency.count ? { chat_gateway_delivery_p99_ms: latency.percentile(99) / 1_000_000 } : {}),
       };
       const body = Object.entries(metrics).map(([name, value]) =>
         '# TYPE ' + name + (name.endsWith('_total') ? ' counter' : ' gauge') + '\n' + name + ' ' + value,
-      ).join('\n');
-      return response.type('text/plain; version=0.0.4').send(body + '\n');
+      );
+      let count = 0;
+      const histogram = 'chat_gateway_delivery_delay_seconds';
+      body.push('# TYPE ' + histogram + ' histogram');
+      for (const [index, limit] of [...delayBuckets, '+Inf'].entries()) {
+        count += delayCounts[index]!;
+        body.push(histogram + '_bucket{le="' + limit + '"} ' + count);
+      }
+      body.push(histogram + '_count ' + count, histogram + '_sum ' + delaySum);
+      return response.type('text/plain; version=0.0.4').send(body.join('\n') + '\n');
     });
   }
   function disconnectViewers() {

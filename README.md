@@ -24,7 +24,7 @@ pnpm chat general
 
 On PowerShell, set the token with `$env:CHAT_TOKEN = pnpm --silent token alice Alice general`. The client reconnects with backoff and rejoins the room. Durable backends can replay missed frames from the client's last cursor.
 
-Run `pnpm check` for lint, strict type checking, and automated tests. See the [wire protocol](docs/MESSAGE_PROTOCOL.md) and [implementation tracker](IMPLEMENTATION_PLAN.md).
+Run `pnpm check` for lint, strict type checking, and automated tests. See the [wire protocol](docs/MESSAGE_PROTOCOL.md).
 
 ## Run the four-broker cluster
 
