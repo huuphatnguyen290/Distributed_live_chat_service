@@ -98,3 +98,32 @@ it('returns a moderation decision for a blocked message', async () => {
   expect(responses).toContainEqual(expect.objectContaining({ type: 'MESSAGE_REJECTED', code: 'MODERATION_BLOCKED' }));
   expect(responses).toContainEqual(expect.objectContaining({ type: 'MESSAGE_ACK' }));
 });
+
+it('distinguishes process health from readiness to accept chat', async () => {
+  let ready = false;
+  const service = createGateway(config, { logger: false, ready: () => ready });
+  try {
+    expect((await service.app.inject('/healthz')).statusCode).toBe(200);
+    expect((await service.app.inject('/readyz')).statusCode).toBe(503);
+    ready = true;
+    expect((await service.app.inject('/readyz')).statusCode).toBe(200);
+  } finally {
+    await service.app.close();
+  }
+});
+
+it.each([false, true])('uses edge-provided client addresses only with explicit trust (%s)', async (trusted) => {
+  const service = createGateway(readConfig({
+    JWT_SECRET: secret, MAX_CONNECTIONS_PER_IP: '1', TRUST_EDGE_PROXY: String(trusted),
+  }), { logger: false });
+  try {
+    const endpoint = (await service.app.listen({ host: '127.0.0.1', port: 0 })).replace('http', 'ws') + '/ws';
+    const first = new WebSocket(endpoint, { headers: { 'X-Real-IP': '192.0.2.1' } });
+    await once(first, 'open');
+    const second = new WebSocket(endpoint, { headers: { 'X-Real-IP': '192.0.2.2' } });
+    if (trusted) await once(second, 'open');
+    else expect((await once(second, 'error'))[0]).toHaveProperty('message', 'Unexpected server response: 503');
+  } finally {
+    await service.app.close();
+  }
+});

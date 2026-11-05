@@ -7,14 +7,22 @@ const config = readConfig();
 const busConfig = process.env.NATS_URLS ? readBusConfig() : undefined;
 const bus = busConfig ? await connectBus(busConfig) : undefined;
 const backend = bus && busConfig ? natsBackend(bus, busConfig) : undefined;
-const { app, disconnectViewers } = createGateway(config, backend ? { backend } : {});
+let brokerReady = true;
+const { app, disconnectViewers } = createGateway(config, { ready: () => brokerReady, ...(backend ? { backend } : {}) });
 if (bus) {
   app.addHook('onClose', async () => { await bus.connection.close(); });
   void (async () => {
     for await (const status of bus.connection.status()) {
-      if (status.type === 'disconnect') disconnectViewers();
+      if (status.type === 'disconnect') {
+        brokerReady = false;
+        disconnectViewers();
+      }
+      if (status.type === 'reconnect') brokerReady = true;
     }
-  })().catch(() => disconnectViewers());
+  })().catch(() => {
+    brokerReady = false;
+    disconnectViewers();
+  });
 }
 try {
   await app.listen({ host: config.HOST, port: config.PORT });
