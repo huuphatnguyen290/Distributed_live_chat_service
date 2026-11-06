@@ -4,6 +4,7 @@ import type { Bus } from '@live-chat/nats-client';
 import type { Control, ControlSettings, Plan } from '@live-chat/nats-client/control';
 import { readOwner, setOwner } from '@live-chat/nats-client/ownership';
 import pino from 'pino';
+import type { WorkerMetrics } from './metrics.ts';
 import { createPartitionProcessor } from './worker.ts';
 
 type Processor = Awaited<ReturnType<ReturnType<typeof createPartitionProcessor>>>;
@@ -12,12 +13,14 @@ const refreshAfterMs = 12 * 60 * 60 * 1000;
 
 export async function startManagedWorker(
   bus: Bus, control: Control, id: string, phrases: string[], action: ModerationAction, settings: ControlSettings,
+  metrics?: WorkerMetrics,
 ) {
   const registration = control.newRegistration(id, bus.partitions);
   await registration.renew();
+  let lastRenewed = performance.now();
   const logger = pino({ name: 'chat-worker' }).child({ workerId: id });
   const abort = new AbortController();
-  const start = createPartitionProcessor(bus, phrases, action);
+  const start = createPartitionProcessor(bus, phrases, action, metrics);
   const active = new Map<number, Slot>();
   let plan: Plan | undefined;
 
@@ -51,7 +54,12 @@ export async function startManagedWorker(
     while (!abort.signal.aborted) {
       await sleep(settings.heartbeatMs, undefined, { signal: abort.signal }).catch(() => {});
       if (abort.signal.aborted) break;
-      await registration.renew().catch(() => logger.warn('Could not renew worker registration'));
+      try {
+        await registration.renew();
+        lastRenewed = performance.now();
+      } catch {
+        logger.warn('Could not renew worker registration');
+      }
     }
   })();
 
@@ -87,5 +95,10 @@ export async function startManagedWorker(
     await Promise.allSettled([...active].map(([partition, slot]) => release(partition, slot, plan?.version ?? 0)));
     await registration.close().catch(() => logger.warn('Registration will expire after shutdown'));
   });
-  return { token: registration.token, done, stop() { abort.abort(); return done; } };
+  return {
+    token: registration.token,
+    done,
+    ready: () => !abort.signal.aborted && performance.now() - lastRenewed < settings.leaseMs,
+    stop() { abort.abort(); return done; },
+  };
 }
