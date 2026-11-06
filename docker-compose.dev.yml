@@ -1,0 +1,19 @@
+name: live-chat-dev
+services:
+  nats:
+    image: nats:2.14.10-alpine
+    command: ["-c", "/etc/nats/dev.conf"]
+    environment:
+      NATS_USERNAME: ${NATS_USERNAME:-chat}
+      NATS_PASSWORD: ${NATS_PASSWORD:?Set NATS_PASSWORD in .env}
+    ports: ["127.0.0.1:4222:4222", "127.0.0.1:18222:8222"]
+    volumes:
+      - "./infrastructure/nats/dev.conf:/etc/nats/dev.conf:ro"
+      - "nats-dev:/data"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz?js-enabled-only=true"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+volumes:
+  nats-dev:
