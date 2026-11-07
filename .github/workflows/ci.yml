@@ -28,3 +28,24 @@ jobs:
           docker compose up -d --wait --wait-timeout 60
           pnpm nats:wait
           RUN_NATS_TESTS=1 pnpm test
+
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run the Compose deployment and check browser-facing endpoints
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          export NATS_USERNAME=chat
+          export NATS_PASSWORD="$(openssl rand -hex 24)"
+          export NATS_ROUTE_PASSWORD="$(openssl rand -hex 24)"
+          export GRAFANA_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          trap 'pnpm stack:down' EXIT
+          pnpm stack:up
+          pnpm stack:smoke

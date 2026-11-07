@@ -1,0 +1,159 @@
+x-bus: &bus
+  NATS_URLS: nats://nats-1:4222,nats://nats-2:4222,nats://nats-3:4222,nats://nats-4:4222
+  NATS_USERNAME: ${NATS_USERNAME:-chat}
+  NATS_PASSWORD: ${NATS_PASSWORD:?Set NATS_PASSWORD in .env}
+  NATS_NAMESPACE: ${NATS_NAMESPACE:-chat}
+  NATS_REPLICAS: ${NATS_REPLICAS:-3}
+  CHAT_PARTITIONS: ${CHAT_PARTITIONS:-64}
+  MODERATION_ACTION: ${MODERATION_ACTION:-block}
+  MODERATION_PHRASES: '${MODERATION_PHRASES:-["spam link","fake giveaway","buy followers","scam offer","blocked phrase"]}'
+
+x-runtime: &runtime
+  image: distributed-live-chat-runtime:local
+  pull_policy: never
+  init: true
+  restart: unless-stopped
+
+x-gateway: &gateway
+  <<: *runtime
+  command: ["node", "apps/gateway/src/main.ts"]
+  cpus: 1.0
+  mem_limit: 512m
+  depends_on:
+    chat-setup: { condition: service_completed_successfully }
+  environment:
+    <<: *bus
+    HOST: 0.0.0.0
+    PORT: "8080"
+    JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    JWT_ISSUER: ${JWT_ISSUER:-live-chat}
+    JWT_AUDIENCE: ${JWT_AUDIENCE:-live-chat-websocket}
+    CHANNEL_IDS: ${CHANNEL_IDS:-general,gaming}
+    WS_ORIGINS: ${WS_ORIGINS:-http://localhost:8088,http://127.0.0.1:8088}
+    TRUST_EDGE_PROXY: "true"
+    METRICS_ENABLED: "true"
+  healthcheck: &gateway-health
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/readyz"]
+    interval: 3s
+    timeout: 2s
+    retries: 20
+
+x-worker: &worker
+  <<: *runtime
+  command: ["node", "apps/chat-worker/src/main.ts"]
+  cpus: 1.0
+  mem_limit: 384m
+  depends_on:
+    chat-setup: { condition: service_completed_successfully }
+  healthcheck:
+    <<: *gateway-health
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9100/readyz"]
+
+x-worker-environment: &worker-environment
+  <<: *bus
+  WORKER_METRICS_HOST: 0.0.0.0
+  WORKER_METRICS_PORT: "9100"
+
+services:
+  chat-setup:
+    <<: *runtime
+    build: { context: ., target: runtime }
+    pull_policy: build
+    restart: "no"
+    command: ["sh", "-ec", "node packages/nats-client/src/ready.ts && node packages/nats-client/src/setup.ts"]
+    environment: *bus
+    depends_on:
+      nats-1: { condition: service_healthy }
+      nats-2: { condition: service_healthy }
+      nats-3: { condition: service_healthy }
+      nats-4: { condition: service_healthy }
+
+  gateway-1: { <<: *gateway }
+  gateway-2: { <<: *gateway }
+  gateway-3: { <<: *gateway }
+
+  worker-1:
+    <<: *worker
+    environment: { <<: *worker-environment, WORKER_ID: worker-1 }
+  worker-2:
+    <<: *worker
+    environment: { <<: *worker-environment, WORKER_ID: worker-2 }
+  worker-3:
+    <<: *worker
+    environment: { <<: *worker-environment, WORKER_ID: worker-3 }
+  worker-4:
+    <<: *worker
+    environment: { <<: *worker-environment, WORKER_ID: worker-4 }
+  worker-5:
+    <<: *worker
+    profiles: ["scale"]
+    environment: { <<: *worker-environment, WORKER_ID: worker-5 }
+
+  coordinator:
+    <<: *runtime
+    command: ["node", "apps/coordinator/src/main.ts"]
+    cpus: 1.0
+    mem_limit: 384m
+    depends_on:
+      chat-setup: { condition: service_completed_successfully }
+    environment:
+      <<: *bus
+      OPS_HOST: 0.0.0.0
+      OPS_PORT: "8082"
+      OPS_GATEWAYS: http://gateway-1:8080,http://gateway-2:8080,http://gateway-3:8080
+      OPS_WORKERS: http://worker-1:9100,http://worker-2:9100,http://worker-3:9100,http://worker-4:9100
+      OPS_BROKERS: http://nats-1:8222,http://nats-2:8222,http://nats-3:8222,http://nats-4:8222
+    healthcheck:
+      <<: *gateway-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/readyz"]
+
+  edge:
+    build: { context: ., target: edge }
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 256m
+    ports: ["127.0.0.1:${CHAT_HTTP_PORT:-8088}:8080"]
+    depends_on:
+      gateway-1: { condition: service_healthy }
+      gateway-2: { condition: service_healthy }
+      gateway-3: { condition: service_healthy }
+      coordinator: { condition: service_healthy }
+    healthcheck: *gateway-health
+
+  prometheus:
+    image: prom/prometheus:v3.13.1
+    restart: unless-stopped
+    cpus: 0.75
+    mem_limit: 512m
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=7d"]
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    volumes:
+      - "./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
+      - "prometheus-data:/prometheus"
+    healthcheck:
+      <<: *gateway-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+
+  grafana:
+    image: grafana/grafana:12.4.0
+    restart: unless-stopped
+    cpus: 0.75
+    mem_limit: 512m
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    depends_on:
+      prometheus: { condition: service_healthy }
+    volumes:
+      - "./infrastructure/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro"
+      - "./infrastructure/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro"
+      - "./infrastructure/grafana/dashboards:/var/lib/grafana/chat-dashboards:ro"
+      - "grafana-data:/var/lib/grafana"
+    healthcheck:
+      <<: *gateway-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+
+volumes:
+  prometheus-data:
+  grafana-data:
