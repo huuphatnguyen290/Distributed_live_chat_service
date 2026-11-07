@@ -5,7 +5,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./ownership": "./src/ownership.ts",
-    "./control": "./src/control.ts"
+    "./control": "./src/control.ts",
+    "./channel-catalog": "./src/channel-catalog.ts"
   },
   "dependencies": {
     "@live-chat/protocol": "workspace:*",
