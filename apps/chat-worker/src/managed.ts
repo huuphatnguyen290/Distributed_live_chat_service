@@ -14,13 +14,14 @@ const refreshAfterMs = 12 * 60 * 60 * 1000;
 export async function startManagedWorker(
   bus: Bus, control: Control, id: string, phrases: string[], action: ModerationAction, settings: ControlSettings,
   metrics?: WorkerMetrics,
+  moderateChannel?: Parameters<typeof createPartitionProcessor>[4],
 ) {
   const registration = control.newRegistration(id, bus.partitions);
   await registration.renew();
   let lastRenewed = performance.now();
   const logger = pino({ name: 'chat-worker' }).child({ workerId: id });
   const abort = new AbortController();
-  const start = createPartitionProcessor(bus, phrases, action, metrics);
+  const start = createPartitionProcessor(bus, phrases, action, metrics, moderateChannel);
   const active = new Map<number, Slot>();
   let plan: Plan | undefined;
 
