@@ -3,6 +3,8 @@ import { isIP } from 'node:net';
 import { createHistogram } from 'node:perf_hooks';
 import type { Duplex } from 'node:stream';
 import { compileModeration } from '@live-chat/aho-corasick';
+import { followChannels } from '@live-chat/nats-client/channel-catalog';
+import type { ChannelCatalog } from '@live-chat/nats-client/channel-catalog';
 import { MAX_CONTENT_BYTES, MAX_FRAME_BYTES, parseClientMessage } from '@live-chat/protocol';
 import type { ClientMessage, ServerMessage } from '@live-chat/protocol';
 import { TokenBucket, takeFrom } from '@live-chat/rate-limiter';
@@ -13,6 +15,7 @@ import { createAuthenticator } from './auth.ts';
 import type { Identity } from './auth.ts';
 import { localBackend } from './backend.ts';
 import type { ChatBackend, RoomEvent } from './backend.ts';
+import { registerChannelAdmin } from './channel-admin.ts';
 import type { GatewayConfig } from './config.ts';
 import { createRooms } from './rooms.ts';
 
@@ -40,8 +43,8 @@ function requestMessageId(userId: string, channelId: string, requestId: string):
 
 export function createGateway(
   config: GatewayConfig,
-  { logger = true, ready = () => true, backend = localBackend(compileModeration(config.MODERATION_PHRASES, config.MODERATION_ACTION, MAX_CONTENT_BYTES)) }:
-    { logger?: boolean; ready?: () => boolean; backend?: ChatBackend } = {},
+  { logger = true, ready = () => true, catalog, backend = localBackend(compileModeration(config.MODERATION_PHRASES, config.MODERATION_ACTION, MAX_CONTENT_BYTES)) }:
+    { logger?: boolean; ready?: () => boolean; catalog?: ChannelCatalog; backend?: ChatBackend } = {},
 ) {
   const app = Fastify({ logger });
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_FRAME_BYTES, perMessageDeflate: false });
@@ -56,6 +59,9 @@ export function createGateway(
   const delayCounts = new Uint32Array(delayBuckets.length + 1);
   let delaySum = 0;
   let closing = false;
+  let catalogReady = !catalog;
+  let catalogueWatch: Awaited<ReturnType<typeof followChannels>> | undefined;
+  const available = () => ready() && catalogReady && !closing;
 
   function send(connection: Connection, frame: string) {
     if (connection.socket.readyState !== WebSocket.OPEN) return;
@@ -100,7 +106,7 @@ export function createGateway(
       const bucket = delayBuckets.findIndex((limit) => seconds <= limit);
       delayCounts[bucket < 0 ? delayBuckets.length : bucket]!++;
     }
-  });
+  }, !catalog);
 
   function reply(connection: Connection, message: ServerMessage) {
     send(connection, JSON.stringify(message));
@@ -201,6 +207,7 @@ export function createGateway(
           throw cause;
         }
       }
+      if (rooms.get(channelId) !== room) return error('UNKNOWN_CHANNEL');
       return reply(connection, { type: 'CHANNEL_JOINED', requestId, channelId });
     }
     if (message.type === 'LEAVE_CHANNEL') {
@@ -277,7 +284,7 @@ export function createGateway(
     const ip = config.TRUST_EDGE_PROXY && typeof forwarded === 'string' && isIP(forwarded)
       ? forwarded
       : request.socket.remoteAddress ?? 'unknown';
-    if (closing || !ready() || sockets.size >= config.MAX_CONNECTIONS || (perIp.get(ip) ?? 0) >= config.MAX_CONNECTIONS_PER_IP) {
+    if (!available() || sockets.size >= config.MAX_CONNECTIONS || (perIp.get(ip) ?? 0) >= config.MAX_CONNECTIONS_PER_IP) {
       return rejectUpgrade(socket, '503 Service Unavailable');
     }
     wss.handleUpgrade(request, socket, head, (ws) => accept(ws, ip));
@@ -300,8 +307,29 @@ export function createGateway(
 
   app.get('/healthz', async () => ({ status: 'ok' }));
   app.get('/readyz', async (_request, response) =>
-    ready() && !closing ? { status: 'ready' } : response.code(503).send({ status: 'unavailable' }));
+    available() ? { status: 'ready' } : response.code(503).send({ status: 'unavailable' }));
   app.get('/channels', async () => rooms.list());
+  if (catalog) {
+    if (config.CHANNEL_ADMIN_TOKEN) registerChannelAdmin(app, catalog, config.CHANNEL_ADMIN_TOKEN);
+    app.addHook('onReady', async () => {
+      await catalog.seed(config.CHANNEL_IDS);
+      catalogueWatch = await followChannels(catalog, ({ id, policy }) => {
+        if (policy) rooms.upsert(policy);
+        else for (const viewer of rooms.remove(id)) {
+          leave(viewer, id);
+          reply(viewer, { type: 'ERROR', code: 'CHANNEL_REMOVED' });
+        }
+      });
+      catalogReady = true;
+      const stale = () => {
+        if (closing) return;
+        catalogReady = false;
+        app.log.error('Channel catalog subscription ended');
+        disconnectViewers();
+      };
+      void catalogueWatch.done.then(stale, stale);
+    });
+  }
   if (config.METRICS_ENABLED) {
     app.get('/metrics', async (_request, response) => {
       const cpu = process.cpuUsage();
@@ -337,6 +365,7 @@ export function createGateway(
   }
   app.addHook('preClose', async () => {
     closing = true;
+    catalogueWatch?.stop();
     clearInterval(heartbeat);
     disconnectViewers();
     await new Promise<void>((resolve) => wss.close(() => resolve()));
