@@ -4,7 +4,10 @@ export type GatewaySample = {
   id: string; up: boolean; connections: number; ingress: number; persisted: number; deliveries: number;
   slow: number; bufferedBytes: number; cpuSeconds: number; rssBytes: number; p99Ms: number | null;
 };
-export type Channel = { id: string; name: string; viewers: number; partition?: number | null; worker?: string | null };
+export type Channel = {
+  id: string; name: string; viewers: number; partition?: number | null; worker?: string | null;
+  accepted?: number; rejected?: number;
+};
 export type WorkerSample = {
   id: string; token: string; partitions: number; desired: number; up: boolean; metricsAvailable?: boolean;
   allowed: number; blocked: number; flagged: number; moderationCount: number; moderationSeconds: number;

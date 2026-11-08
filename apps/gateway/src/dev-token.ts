@@ -6,7 +6,7 @@ const config = readConfig();
 const [subject, username, ...requested] = process.argv.slice(2);
 const channels = requested.length ? requested : ['general'];
 if (!subject || subject.length > 128 || !username?.trim() || username.length > 80 || channels.length > 128 ||
-    channels.some((id) => !channelIdSchema.safeParse(id).success || !config.CHANNEL_IDS.includes(id))) {
+    channels.some((id) => !channelIdSchema.safeParse(id).success)) {
   throw new Error('Usage: pnpm token <user-id> <display-name> [channel-id ...]');
 }
 

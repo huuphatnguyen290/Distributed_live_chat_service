@@ -29,6 +29,7 @@ x-gateway: &gateway
     JWT_ISSUER: ${JWT_ISSUER:-live-chat}
     JWT_AUDIENCE: ${JWT_AUDIENCE:-live-chat-websocket}
     CHANNEL_IDS: ${CHANNEL_IDS:-general,gaming}
+    CHANNEL_ADMIN_TOKEN: ${CHANNEL_ADMIN_TOKEN-}
     WS_ORIGINS: ${WS_ORIGINS:-http://localhost:8088,http://127.0.0.1:8088}
     TRUST_EDGE_PROXY: "true"
     METRICS_ENABLED: "true"

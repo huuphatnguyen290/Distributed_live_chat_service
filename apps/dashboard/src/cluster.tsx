@@ -99,10 +99,11 @@ export default function ClusterPage({ latest }: { latest: Overview | undefined }
       <div className="split">
         <Panel title="Channel assignments" detail="Logical partitions stay stable as workers join or leave">
           {latest?.channels.length ? <div className="partition-wrap"><table>
-            <thead><tr><th>Channel</th><th>Viewers</th><th>Partition</th><th>Worker</th></tr></thead>
+            <thead><tr><th>Channel</th><th>Viewers</th><th>Partition</th><th>Worker</th><th>Accepted</th><th>Blocked</th></tr></thead>
             <tbody>{latest.channels.map((channel) => <tr key={channel.id}>
               <td>{channel.name}</td><td className="mono">{number(channel.viewers)}</td>
               <td className="mono">{number(channel.partition)}</td><td>{channel.worker ?? '—'}</td>
+              <td className="mono">{number(channel.accepted)}</td><td className="mono">{number(channel.rejected)}</td>
             </tr>)}</tbody>
           </table></div> : <Empty>No channels reported by the gateways.</Empty>}
         </Panel>

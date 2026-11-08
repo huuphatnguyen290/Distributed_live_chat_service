@@ -7,6 +7,7 @@ import { dirname } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { connectBus, provision, readBusConfig } from '@live-chat/nats-client';
+import { openChannelCatalog } from '@live-chat/nats-client/channel-catalog';
 import { openControl, readControlSettings } from '@live-chat/nats-client/control';
 import { readOwner } from '@live-chat/nats-client/ownership';
 import { runLoad } from './load.ts';
@@ -32,6 +33,7 @@ const resourceSamples: Array<{ elapsedMs: number; gateways: Record<string, numbe
 const changes: Array<Record<string, string | number | boolean>> = [];
 const bus = await connectBus(config);
 const control = await openControl(bus, config.NATS_REPLICAS, settings);
+const catalog = await openChannelCatalog(bus, config.NATS_REPLICAS);
 let brokerAdded = false;
 let brokerStopped: string | undefined;
 
@@ -188,7 +190,7 @@ try {
   await Promise.allSettled(children.map((child) => stop(child, 'SIGTERM')));
   if (brokerStopped) await docker('start', brokerStopped);
   if (brokerAdded) await docker('--profile', 'scale', 'stop', 'nats-5');
-  for (const stream of [bus.ingress, bus.outcomes, bus.deadLetters, ...control.streams]) {
+  for (const stream of [bus.ingress, bus.outcomes, bus.deadLetters, catalog.stream, 'KV_' + bus.prefix + '_totals', ...control.streams]) {
     await bus.manager.streams.delete(stream).catch(() => false);
   }
   await bus.connection.close();

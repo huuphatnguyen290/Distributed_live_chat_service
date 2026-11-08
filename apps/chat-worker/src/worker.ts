@@ -1,5 +1,5 @@
 import { compileModeration } from '@live-chat/aho-corasick';
-import type { ModerationAction } from '@live-chat/aho-corasick';
+import type { ModerationAction, ModerationResult } from '@live-chat/aho-corasick';
 import { decode, encode, partitionConsumer } from '@live-chat/nats-client';
 import type { Bus } from '@live-chat/nats-client';
 import { publishOutcome } from '@live-chat/nats-client/ownership';
@@ -7,7 +7,11 @@ import { ingressSchema, MAX_CONTENT_BYTES } from '@live-chat/protocol';
 import pino from 'pino';
 import type { WorkerMetrics } from './metrics.ts';
 
-export function createPartitionProcessor(bus: Bus, phrases: string[], action: ModerationAction, metrics?: WorkerMetrics) {
+type ChannelModeration = (channelId: string, content: string) => ModerationResult | undefined;
+
+export function createPartitionProcessor(
+  bus: Bus, phrases: string[], action: ModerationAction, metrics?: WorkerMetrics, moderateChannel?: ChannelModeration,
+) {
   const logger = pino({ name: 'chat-worker' });
   const moderate = compileModeration(phrases, action, MAX_CONTENT_BYTES);
   return async function start(partition: number, fence?: number) {
@@ -29,7 +33,7 @@ export function createPartitionProcessor(bus: Bus, phrases: string[], action: Mo
           } else {
             const ingress = parsed.data;
             const started = metrics ? performance.now() : 0;
-            const decision = moderate(ingress.content);
+            const decision = moderateChannel?.(ingress.channelId, ingress.content) ?? moderate(ingress.content);
             if (metrics) metrics.recordModeration(decision.status, (performance.now() - started) / 1000);
             const outcome = { ...ingress, status: decision.status, content: decision.status === 'blocked' ? '' : decision.content };
             if (await publishOutcome(bus, partition, outcome, fence) === 'fenced') {
