@@ -6,7 +6,8 @@
     ".": "./src/index.ts",
     "./ownership": "./src/ownership.ts",
     "./control": "./src/control.ts",
-    "./channel-catalog": "./src/channel-catalog.ts"
+    "./channel-catalog": "./src/channel-catalog.ts",
+    "./outcome-totals": "./src/outcome-totals.ts"
   },
   "dependencies": {
     "@live-chat/protocol": "workspace:*",

@@ -1,5 +1,5 @@
 export type Target = { id: string; origin: string };
-export type Room = { id: string; name: string; viewers: number };
+export type Room = { id: string; name: string; viewers: number; createdAt?: number };
 export type PartitionRow = { id: number; worker: string | null; desired: string | null; lag: number | null };
 
 export function parseTargets(value: string | undefined): Target[] {
@@ -44,7 +44,10 @@ function parseRooms(value: unknown): Room[] | undefined {
     const item = record(entry);
     if (!item || typeof item.id !== 'string' || typeof item.name !== 'string' ||
         typeof item.viewers !== 'number' || !Number.isSafeInteger(item.viewers) || item.viewers < 0) return;
-    rooms.push({ id: item.id, name: item.name, viewers: item.viewers });
+    rooms.push({
+      id: item.id, name: item.name, viewers: item.viewers,
+      ...(typeof item.createdAt === 'number' && Number.isSafeInteger(item.createdAt) ? { createdAt: item.createdAt } : {}),
+    });
   }
   return rooms;
 }

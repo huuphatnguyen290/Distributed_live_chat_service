@@ -190,7 +190,7 @@ try {
   await Promise.allSettled(children.map((child) => stop(child, 'SIGTERM')));
   if (brokerStopped) await docker('start', brokerStopped);
   if (brokerAdded) await docker('--profile', 'scale', 'stop', 'nats-5');
-  for (const stream of [bus.ingress, bus.outcomes, bus.deadLetters, catalog.stream, ...control.streams]) {
+  for (const stream of [bus.ingress, bus.outcomes, bus.deadLetters, catalog.stream, 'KV_' + bus.prefix + '_totals', ...control.streams]) {
     await bus.manager.streams.delete(stream).catch(() => false);
   }
   await bus.connection.close();
