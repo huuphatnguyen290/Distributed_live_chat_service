@@ -1,10 +1,15 @@
 import { Activity, CheckCircle2, Gauge, Users } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import artifact from '../../../benchmarks/results/live-chat.json';
+import finalRun from '../../../benchmarks/results/final-websocket.json';
 import moderation from '../../../benchmarks/results/moderation.json';
 import { chartStyle, colors, number, PageHeader, Panel, size, Stat } from './ui.tsx';
 
-const baselines = artifact.results.filter((result) => result.scenario === 'load');
+const largestFinalRun = finalRun.results[0]!;
+const baselines = [
+  ...artifact.results.filter((result) => result.scenario === 'load' && result.connections.joined < largestFinalRun.connections.joined),
+  ...finalRun.results,
+];
 const highest = baselines.reduce((best, sample) => sample.connections.joined > best.connections.joined ? sample : best, baselines[0]!);
 const curve = baselines.map(({ connections, delivery }) => ({
   viewers: connections.joined, p50: delivery.latencyMs?.p50,
@@ -77,7 +82,7 @@ export default function Benchmarks() {
           </div>
         </Panel>
         <Panel title="Reproduce this workload" detail="Start the local broker cluster before running the benchmark lab.">
-          <pre className="code-block">pnpm benchmark:lab --clients 10000 --channels 100 --publishers 100 --messages-per-second 100 --duration 20 --ramp-up 22 --settle-seconds 15</pre>
+          <pre className="code-block">pnpm benchmark:lab --clients 10000 --channels 100 --publishers 100 --messages-per-second 100 --duration 20 --ramp-up 25 --settle-seconds 15</pre>
         </Panel>
       </div>
     </div>

@@ -1,0 +1,104 @@
+{
+  "results": [
+    {
+      "recordedAt": "2026-12-04T12:56:00.460Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 10000,
+        "channels": 100,
+        "publishers": 100,
+        "messages-per-second": 100,
+        "duration": 20,
+        "ramp-up": 25,
+        "settle-seconds": 15,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:18830/ws",
+          "ws://127.0.0.1:18831/ws",
+          "ws://127.0.0.1:18832/ws"
+        ],
+        "output": ".local/final-websocket-10000.json"
+      },
+      "trafficSeconds": 20.0004908,
+      "requested": 2000,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 10000,
+        "joined": 10000,
+        "readyAtEnd": 10000,
+        "timeToConnectMs": 24834.595400000002,
+        "connectLatencyMs": {
+          "samples": 10000,
+          "mean": 30.9561540608,
+          "max": 113.180671,
+          "p50": 30.031871,
+          "p90": 34.045951,
+          "p95": 35.946495,
+          "p99": 50.331647
+        },
+        "initialErrors": {},
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 2000,
+        "acknowledged": 2000,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 200000,
+        "received": 200000,
+        "missing": 0,
+        "acceptedObserved": 2000,
+        "uniqueDeliveries": 200000,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 200000,
+          "mean": 4.2209609523200005,
+          "max": 210.239487,
+          "p50": 3.377151,
+          "p90": 3.895295,
+          "p95": 4.124671,
+          "p99": 12.148735
+        },
+        "totalObservedFrames": 200000,
+        "inputPerSecond": 99.99754606021968,
+        "acceptedObservedPerSecond": 99.99754606021968,
+        "uniqueViewerDeliveriesPerSecond": 9999.754606021968
+      },
+      "generator": {
+        "peakRssBytes": 263696384,
+        "userCpuUs": 3313000,
+        "systemCpuUs": 3469000
+      },
+      "scenario": "load",
+      "deployment": {
+        "gateways": 3,
+        "initialWorkers": 4,
+        "logicalPartitions": 64,
+        "replicas": 3,
+        "ackWaitMs": 30000,
+        "workerLeaseMs": 6000
+      },
+      "changes": [],
+      "gateways": {
+        "samples": 44,
+        "peakAggregateRssBytes": 402923520,
+        "peakConcurrentConnections": 10000,
+        "observedCpuSeconds": 7.513000000000001
+      }
+    }
+  ]
+}
