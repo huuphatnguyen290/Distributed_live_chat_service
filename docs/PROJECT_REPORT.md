@@ -22,6 +22,8 @@ Distributed Live Chat accepts authenticated WebSocket messages, durably processe
 
 The 10,000-viewer run produced approximately 10,000 unique deliveries/s across the gateways. The three gateway processes used 384.3 MiB peak aggregate RSS. The initial sweep measured 15.65 ms p99 and is kept alongside the final run. The isolated moderation benchmark verified matching results across all three implementations.
 
+In a separate 500-viewer throughput sweep, the cluster persisted 500 messages/s with 33.49 ms p99. At 2,000 offered sends/s it persisted about 1,225 messages/s, with 6,198 unconfirmed sends and 1,548.75 ms p99. Every expected delivery from acknowledged sends arrived.
+
 Graceful scale-out moved 11 of 64 partitions in 4.33 seconds. In a worker-kill run with a five-second acknowledgment wait, ownership recovered in 6.22 seconds and all 24,000 expected deliveries arrived. When the outcome leader was killed, a new leader was observed after 7.09 seconds and all 166 disconnected viewers resumed. The broker failure run recorded one unconfirmed send and 174 publisher slots during client unavailability.
 
 [Reproduction commands and complete measurements](BENCHMARKS.md) · [Final WebSocket data](../benchmarks/results/final-websocket.json) · [Failure data](../benchmarks/results/live-chat.json) · [Moderation data](../benchmarks/results/moderation.json)
