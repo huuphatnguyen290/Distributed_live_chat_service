@@ -53,7 +53,7 @@ One worker can own all 64 logical partitions. Add capacity by starting another `
 
 When upgrading from the initial static worker deployment, stop the old workers first and rerun `pnpm nats:setup` before starting the coordinator and managed workers. Start all services in a namespace with the same `CHAT_PARTITIONS` and coordination settings.
 
-With the cluster running, run `RUN_NATS_TESTS=1 pnpm test` to exercise durable delivery, replay, fencing, and worker handoff. Set `NATS_USERNAME`, `NATS_PASSWORD`, and `NATS_URLS` in the shell first. On PowerShell, enable the suite using `$env:RUN_NATS_TESTS = '1'`. Broker tests create and clean up streams in randomized namespaces.
+With the cluster running, run `RUN_NATS_TESTS=1 pnpm test --maxWorkers 1` to exercise durable delivery, replay, fencing, and worker handoff. Set `NATS_USERNAME`, `NATS_PASSWORD`, and `NATS_URLS` in the shell first. On PowerShell, set `$env:RUN_NATS_TESTS = '1'` and run `pnpm test --maxWorkers 1`. Running one test file at a time keeps temporary replicated streams within broker storage limits.
 
 ## Measured performance
 
