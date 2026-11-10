@@ -118,6 +118,11 @@ try {
         type: 'SEND_MESSAGE', requestId: crypto.randomUUID(), channelId: room, content: 'A compose blocked phrase',
       }));
       assert.equal((await rejection).type, 'MESSAGE_REJECTED');
+      await until(async () => {
+        const response = await fetch(new URL('/api/overview', edge), { signal: AbortSignal.timeout(2000) });
+        return response.json() as Promise<{ channels: Array<{ id: string; accepted: number; rejected: number }> }>;
+      }, (snapshot) => snapshot.channels.some(({ id, accepted, rejected }) => id === room && accepted === 0 && rejected === 1),
+      'durable rejected-message totals');
     } finally {
       const removed = await fetch(new URL('/api/channels/' + room, edge), {
         method: 'DELETE', headers: { authorization, 'if-match': created.headers.get('etag')! },

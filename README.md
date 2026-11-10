@@ -1,6 +1,21 @@
 # Distributed Live Chat Service
 
-A TypeScript backend for livestream chat. It uses WebSockets for viewer connections and a channel membership index so each broadcast visits only the viewers in that channel.
+A TypeScript livestream chat system with three WebSocket gateways, durable NATS JetStream delivery, fenced worker handoff, and a live React dashboard. Each gateway subscribes only to rooms with local viewers.
+
+## Run the full demo
+
+Install with `pnpm install --frozen-lockfile`. Copy `.env.example` to `.env` and set `JWT_SECRET`, `NATS_PASSWORD`, `NATS_ROUTE_PASSWORD`, and `GRAFANA_ADMIN_PASSWORD` to separate random values. Then start and verify the stack.
+
+```sh
+pnpm stack:up
+pnpm stack:smoke
+```
+
+Open the [dashboard](http://127.0.0.1:8088) and select **Live Chat**. Generate a token with `pnpm --silent token alice Alice general` and paste it into the session token field. Open another tab and use a different user ID to exchange messages. See the [deployment guide](docs/DEPLOYMENT.md) for Grafana, the lightweight environment, and scaling commands.
+
+![System overview of the running local cluster](docs/images/system-overview.png)
+
+See the verified [live chat](docs/images/live-chat.png), [cluster](docs/images/distributed-cluster.png), and [benchmark](docs/images/benchmarks.png) views.
 
 ## Run the gateway
 
@@ -26,13 +41,13 @@ On PowerShell, set the token with `$env:CHAT_TOKEN = pnpm --silent token alice A
 
 Run `pnpm check` for lint, strict type checking, and automated tests. See the [wire protocol](docs/MESSAGE_PROTOCOL.md).
 
-## Run the four-broker cluster
+## Run services separately
 
 Set `NATS_PASSWORD` and `NATS_ROUTE_PASSWORD` in `.env` to separate random hex strings. Run `docker compose up -d --wait` to start the brokers. Each broker has persistent JetStream storage, authenticated client and route ports, and a loopback-only monitoring endpoint. The client ports on the host are 4222 through 4225. Monitoring is available at `/healthz`, `/routez`, and `/jsz` on ports 18222 through 18225.
 
 To enable distributed chat, set `NATS_URLS=nats://127.0.0.1:4222,nats://127.0.0.1:4223,nats://127.0.0.1:4224,nats://127.0.0.1:4225` in `.env`. Run `pnpm nats:setup` to provision the replicated streams, then run `pnpm coordinator` and `pnpm worker` in separate terminals. Start two gateways with `pnpm dev` and `PORT=8081 pnpm dev`. On PowerShell, set `$env:PORT = '8081'` in the second gateway's terminal before starting it.
 
-Run clients against different gateways with `pnpm chat general ws://127.0.0.1:8080/ws` and `pnpm chat general ws://127.0.0.1:8081/ws`. See the [architecture](docs/ARCHITECTURE.md) for subjects, retention, acknowledgment stages, and replay.
+Run clients against different gateways with `pnpm chat general ws://127.0.0.1:8080/ws` and `pnpm chat general ws://127.0.0.1:8081/ws`. See the [architecture](docs/ARCHITECTURE.md) for subjects, retention, acknowledgment stages, and replay, and the [channel administration guide](docs/CHANNELS.md) for authenticated room and policy updates.
 
 One worker can own all 64 logical partitions. Add capacity by starting another `pnpm worker` with a distinct `WORKER_ID`, for example `WORKER_ID=worker-2 pnpm worker` or `$env:WORKER_ID = 'worker-2'; pnpm worker` on PowerShell. On graceful shutdown, a worker finishes the ingress it is processing and releases its partitions. If a worker dies, its heartbeat expires and a new owner fences its old writes.
 
@@ -42,8 +57,15 @@ With the cluster running, run `RUN_NATS_TESTS=1 pnpm test` to exercise durable d
 
 ## Measured performance
 
-The local three-gateway lab held **10,000 simultaneous viewers** for a 20-second measurement at 100 input messages/s. All 200,000 expected deliveries arrived, with **15.65 ms p99** latency. A separate live run added a fifth worker and broker and delivered all 24,000 expected messages while ownership moved.
+The final three-gateway run held **10,000 simultaneous viewers** for a 20-second measurement at 100 input messages/s. All 200,000 expected deliveries arrived, with **12.15 ms p99** latency. A separate live run added a fifth worker and broker and delivered all 24,000 expected messages while ownership moved.
+
+The TypeScript Aho–Corasick implementation screened **846,684 messages/s** at the median on an isolated workload with 50,000 phrases and 128 UTF-16 code units per message.
 
 Run `pnpm benchmark:lab` against a running local broker cluster, or `pnpm benchmark:websocket --urls ws://127.0.0.1:8080/ws` against an existing chat deployment. The latter workload uses rooms named `load-0`, `load-1`, and so on. See the [benchmark guide](docs/BENCHMARKS.md) for commands, fault results, and measurement limits.
 
 Set `METRICS_ENABLED=true` to expose Prometheus-format connection, delivery, ingress, buffering, CPU, and memory measurements at `GET /metrics`.
+
+## Project guides
+
+- [Architecture and durable delivery](docs/ARCHITECTURE.md)
+- [Distributed systems and failure behavior](docs/DISTRIBUTED_SYSTEMS.md)

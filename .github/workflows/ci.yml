@@ -27,7 +27,8 @@ jobs:
           trap 'docker compose down' EXIT
           docker compose up -d --wait --wait-timeout 60
           pnpm nats:wait
-          RUN_NATS_TESTS=1 pnpm test
+          # Each broker-backed test provisions replicated streams with storage reservations.
+          RUN_NATS_TESTS=1 pnpm test --maxWorkers 1
 
   stack:
     runs-on: ubuntu-latest
