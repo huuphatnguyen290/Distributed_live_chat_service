@@ -112,6 +112,33 @@ it('distinguishes process health from readiness to accept chat', async () => {
   }
 });
 
+it('disconnects a socket when the next frame would exceed the outbound byte budget', async () => {
+  const service = createGateway(readConfig({
+    JWT_SECRET: secret, MAX_BUFFERED_BYTES: '512', METRICS_ENABLED: 'true',
+  }), { logger: false });
+  let socket: WebSocket | undefined;
+  try {
+    const endpoint = (await service.app.listen({ host: '127.0.0.1', port: 0 })).replace('http', 'ws') + '/ws';
+    socket = new WebSocket(endpoint);
+    await once(socket, 'open');
+    await frames(socket, 'AUTHENTICATE', { token: await token() });
+    await frames(socket, 'JOIN_CHANNEL', { channelId: 'general' });
+
+    const closed = once(socket, 'close', { signal: AbortSignal.timeout(1500) });
+    socket.send(JSON.stringify({
+      type: 'SEND_MESSAGE', requestId: 'over-budget', channelId: 'general', content: 'x'.repeat(600),
+    }));
+    await closed;
+
+    const metrics = await service.app.inject('/metrics');
+    expect(metrics.body).toMatch(/^chat_websocket_slow_disconnects_total 1$/m);
+    expect(metrics.body).toMatch(/^chat_gateway_deliveries_total 0$/m);
+  } finally {
+    socket?.terminate();
+    await service.app.close();
+  }
+});
+
 it.each([false, true])('uses edge-provided client addresses only with explicit trust (%s)', async (trusted) => {
   const service = createGateway(readConfig({
     JWT_SECRET: secret, MAX_CONNECTIONS_PER_IP: '1', TRUST_EDGE_PROXY: String(trusted),

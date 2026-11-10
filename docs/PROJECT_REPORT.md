@@ -26,6 +26,8 @@ In a separate 500-viewer throughput sweep, the cluster persisted 500 messages/s 
 
 Graceful scale-out moved 11 of 64 partitions in 4.33 seconds. In a worker-kill run with a five-second acknowledgment wait, ownership recovered in 6.22 seconds and all 24,000 expected deliveries arrived. When the outcome leader was killed, a new leader was observed after 7.09 seconds and all 166 disconnected viewers resumed. The broker failure run recorded one unconfirmed send and 174 publisher slots during client unavailability.
 
+In the gateway restart experiment, one process was offline for two seconds before being restarted. All 167 disconnected viewers resumed, and all 22,780 expected deliveries arrived with zero duplicates. The fault caused 61 publisher slots to be skipped. A separate Node.js profile at 500 sends/s identified socket writes as the largest active gateway frame.
+
 [Reproduction commands and complete measurements](BENCHMARKS.md) · [Final WebSocket data](../benchmarks/results/final-websocket.json) · [Failure data](../benchmarks/results/live-chat.json) · [Moderation data](../benchmarks/results/moderation.json)
 
 ## Repository structure and verification
@@ -40,13 +42,13 @@ Graceful scale-out moved 11 of 64 partitions in 4.33 seconds. In a worker-kill r
 | `benchmarks` | Load drivers, recovery experiments, and measured data |
 | `infrastructure` | Broker, NGINX, Prometheus, and Grafana configuration |
 
-Run `pnpm stack:up` and `pnpm stack:smoke` to exercise the packaged deployment. The project also has automated unit, WebSocket, JetStream, handoff, interrupted ingress, channel catalog, and dashboard tests. [Launch and scaling guide](DEPLOYMENT.md)
+Run `pnpm stack:up` and `pnpm stack:smoke` to exercise the packaged deployment. The full suite has 51 automated tests covering algorithms, WebSockets, the outbound byte limit, JetStream, partition handoff, interrupted ingress, channel catalog, and dashboard data. [Launch and scaling guide](DEPLOYMENT.md)
 
 ## Delivery limits
 
 Delivery is at least once within retention and quorum limits. Gateways suppress live duplicates by cursor, and replay can recover retained accepted messages. The live path can pause during elections or worker lease expiration. A publish without a confirmed acknowledgment has unknown status until verified or retried with the same request ID.
 
-The load results apply to the reported workload on a single host. A longer run, multi-host testing, and production TLS and identity integration would extend the evidence. The configurable rate buckets enforce limits in each gateway process.
+The load results apply to the reported workload on a single host. A longer run, multi-host broker network partition testing, and production TLS and identity integration would extend the evidence. The configurable rate buckets enforce limits in each gateway process.
 
 ## Evidence-backed résumé bullets
 
