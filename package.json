@@ -23,6 +23,7 @@
     "benchmark:lab": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts load",
     "benchmark:rebalance": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts rebalance",
     "benchmark:failure": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts failure",
+    "benchmark:gateway-restart": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts gateway",
     "benchmark:broker-failure": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts broker",
     "benchmark:summarize": "node benchmarks/websocket/summarize.ts",
     "benchmark:all": "node --env-file-if-exists=.env benchmarks/run-all.ts",
