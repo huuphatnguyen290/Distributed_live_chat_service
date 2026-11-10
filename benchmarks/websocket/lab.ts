@@ -14,7 +14,7 @@ import { runLoad } from './load.ts';
 import { parseWorkload } from './options.ts';
 
 const [scenario = 'load', ...args] = process.argv.slice(2);
-if (!['load', 'rebalance', 'failure', 'broker'].includes(scenario)) throw new Error('Unknown benchmark scenario');
+if (!['load', 'rebalance', 'failure', 'broker', 'gateway'].includes(scenario)) throw new Error('Unknown benchmark scenario');
 const workload = parseWorkload(args);
 const env = {
   ...process.env, JWT_SECRET: process.env.JWT_SECRET || randomUUID() + randomUUID(),
@@ -118,6 +118,12 @@ async function stop(child: ChildProcessWithoutNullStreams, signal: NodeJS.Signal
   await exit;
 }
 
+async function startGateway(port: number) {
+  const process = start('apps/gateway/src/main.ts', { PORT: String(port) });
+  const match = await awaitOutput(process, /Server listening at http:\/\/127\.0\.0\.1:(\d+)/);
+  return { process, port: Number(match[1]) };
+}
+
 let stopMonitor = () => {};
 try {
   await provision(bus, config);
@@ -126,11 +132,8 @@ try {
   const workers = ['worker-1', 'worker-2', 'worker-3', 'worker-4'].map((WORKER_ID) =>
     start('apps/chat-worker/src/main.ts', { WORKER_ID, WORKER_METRICS_PORT: '0' }));
   const initial = await waitForPlacement(4);
-  const urls = await Promise.all(Array.from({ length: 3 }, async (_, index) => {
-    const gateway = start('apps/gateway/src/main.ts', { PORT: String(basePort ? basePort + index : 0) });
-    const match = await awaitOutput(gateway, /Server listening at http:\/\/127\.0\.0\.1:(\d+)/);
-    return 'ws://127.0.0.1:' + match[1] + '/ws';
-  }));
+  const gateways = await Promise.all(Array.from({ length: 3 }, (_, index) => startGateway(basePort ? basePort + index : 0)));
+  const urls = gateways.map(({ port }) => 'ws://127.0.0.1:' + port + '/ws');
   stopMonitor = monitorGateway(urls);
 
   process.env.JWT_SECRET = env.JWT_SECRET;
@@ -157,6 +160,13 @@ try {
         const recovered = await waitForPlacement(3);
         const moved = recovered.assignments.filter((owner, index) => owner !== initial.assignments[index]).length;
         changes.push({ event: 'worker-killed', ownershipRecoveryMs: performance.now() - started, movedPartitions: moved });
+      } else if (scenario === 'gateway') {
+        const gateway = gateways[0]!;
+        await stop(gateway.process, 'SIGKILL');
+        const downtimeMs = 2000;
+        await delay(downtimeMs);
+        await startGateway(gateway.port);
+        changes.push({ event: 'gateway-restarted', downtimeMs, listeningAgainMs: performance.now() - started });
       } else {
         const info = await bus.manager.streams.info(bus.outcomes);
         const leader = info.cluster?.leader;
@@ -184,7 +194,12 @@ try {
   mkdirSync(dirname(workload.output), { recursive: true });
   writeFileSync(workload.output, JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify({ connections: result.connections, delivery: result.delivery, changes }, null, 2));
-  if (result.connections.joined !== workload.clients || result.delivery.missing || result.delivery.unconfirmed) process.exitCode = 1;
+  const { connections, delivery } = result;
+  const gatewayRecoveryFailed = scenario === 'gateway' &&
+    (connections.reconnected === 0 || connections.readyAtEnd !== connections.joined || connections.recoveryFailures > 0);
+  if (connections.joined !== workload.clients || delivery.missing || delivery.unconfirmed || gatewayRecoveryFailed) {
+    process.exitCode = 1;
+  }
 } finally {
   stopMonitor();
   await Promise.allSettled(children.map((child) => stop(child, 'SIGTERM')));
