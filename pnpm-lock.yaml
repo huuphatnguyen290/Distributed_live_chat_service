@@ -29,6 +29,9 @@ importers:
       '@live-chat/aho-corasick':
         specifier: workspace:*
         version: link:../../packages/aho-corasick
+      '@live-chat/configuration':
+        specifier: workspace:*
+        version: link:../../packages/configuration
       '@live-chat/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
@@ -53,6 +56,12 @@ importers:
         version: 8.18.2
 
   packages/aho-corasick: {}
+
+  packages/configuration:
+    dependencies:
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
 
   packages/consistent-hashing: {}
 
