@@ -5,7 +5,7 @@
 - [x] Initialize the pnpm workspace, strict TypeScript checks, lint, and GitHub Actions.
 - [x] Define and test the WebSocket protocol.
 - [x] Build authenticated single-gateway chat with validated environment settings, bounded fan-out, channel membership, rate limits, and heartbeat.
-- [ ] Add a basic chat client.
+- [x] Add a terminal chat client and a local token command.
 - [ ] Implement Aho–Corasick moderation and record an isolated benchmark against includes and regex baselines.
 - [ ] Deploy the four-broker JetStream cluster, add durable ingress and outcomes, and verify cross-gateway fan-out and replay.
 - [ ] Implement consistent hashing and measure channel movement against modulo assignment.
