@@ -9,6 +9,7 @@
     "token": "node --env-file-if-exists=.env apps/gateway/src/dev-token.ts",
     "chat": "node apps/gateway/src/chat-client.ts",
     "benchmark:moderation": "node --expose-gc benchmarks/moderation/run.ts",
+    "benchmark:hash-ring": "node benchmarks/rebalancing/ring.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
