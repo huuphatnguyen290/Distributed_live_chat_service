@@ -29,3 +29,11 @@ Run `pnpm check` for lint, strict type checking, and automated tests. See the [w
 ## Run the four-broker cluster
 
 Set `NATS_PASSWORD` and `NATS_ROUTE_PASSWORD` in `.env` to separate random hex strings. Run `docker compose up -d --wait` to start the brokers. Each broker has persistent JetStream storage, authenticated client and route ports, and a loopback-only monitoring endpoint. The client ports on the host are 4222 through 4225. Monitoring is available at `/healthz`, `/routez`, and `/jsz` on ports 18222 through 18225.
+
+To enable distributed chat, set `NATS_URLS=nats://127.0.0.1:4222,nats://127.0.0.1:4223,nats://127.0.0.1:4224,nats://127.0.0.1:4225` in `.env`. Run `pnpm nats:setup` to provision the replicated streams, then run `pnpm worker` in a separate terminal. Start two gateways with `pnpm dev` and `PORT=8081 pnpm dev`. On PowerShell, set `$env:PORT = '8081'` in the second gateway's terminal before starting it.
+
+Run clients against different gateways with `pnpm chat general ws://127.0.0.1:8080/ws` and `pnpm chat general ws://127.0.0.1:8081/ws`. See the [architecture](docs/ARCHITECTURE.md) for subjects, retention, acknowledgment stages, and replay.
+
+The default worker owns all 64 partitions. To test four processing workers, set `WORKER_IDS=worker-1,worker-2,worker-3,worker-4` in `.env` before starting any worker. Start four instances of `pnpm worker` with distinct `WORKER_ID` values. Keep the same worker and partition configuration across the deployment.
+
+With the cluster running, run `RUN_NATS_TESTS=1 pnpm test distributed` to exercise cross-gateway delivery, durable ingress, deduplication, replay, and moderation. Set `NATS_USERNAME`, `NATS_PASSWORD`, and `NATS_URLS` in the shell first. On PowerShell, enable the suite using `$env:RUN_NATS_TESTS = '1'`. The test creates and cleans up streams in its own randomized namespace.

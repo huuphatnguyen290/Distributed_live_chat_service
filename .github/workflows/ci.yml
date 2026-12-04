@@ -17,3 +17,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Start NATS and test distributed chat
+        run: |
+          export NATS_PASSWORD="$(openssl rand -hex 24)"
+          export NATS_ROUTE_PASSWORD="$(openssl rand -hex 24)"
+          export NATS_USERNAME=chat
+          export NATS_URLS=nats://127.0.0.1:4222,nats://127.0.0.1:4223,nats://127.0.0.1:4224,nats://127.0.0.1:4225
+          trap 'docker compose down' EXIT
+          docker compose up -d --wait --wait-timeout 60
+          RUN_NATS_TESTS=1 pnpm test distributed

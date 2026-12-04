@@ -88,7 +88,7 @@ export class AhoCorasick {
   }
 }
 
-export function compileModeration(patterns: Iterable<string>, action: ModerationAction) {
+export function compileModeration(patterns: Iterable<string>, action: ModerationAction, maxOutputBytes = Infinity) {
   const matcher = new AhoCorasick(patterns);
   return (message: string): ModerationResult => {
     if (action !== 'replace') {
@@ -102,9 +102,12 @@ export function compileModeration(patterns: Iterable<string>, action: Moderation
     let content = '';
     let end = 0;
     for (const { startIndex, endIndex } of matches) {
-      if (startIndex >= end) content += text.slice(end, startIndex) + '[removed]';
+      if (!content || startIndex > end) content += text.slice(end, startIndex) + '[removed]';
       end = Math.max(end, endIndex);
     }
-    return { status: 'accepted', content: content + text.slice(end) };
+    content += text.slice(end);
+    return new TextEncoder().encode(content).length <= maxOutputBytes
+      ? { status: 'accepted', content }
+      : { status: 'blocked' };
   };
 }
