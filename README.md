@@ -15,4 +15,13 @@ The default gateway listens at `ws://127.0.0.1:8080/ws`. `GET /healthz` reports 
 
 The in-memory gateway uses per-user, per-connection and per-channel message limits, concurrent connection caps, heartbeat, and a byte limit on outgoing WebSocket buffers. Reaching the outgoing byte limit closes the socket. Room state and accepted chat are held in process memory.
 
+To chat from a terminal, mint a local token and run the client. Open a second terminal with a different user ID to see both directions.
+
+```sh
+export CHAT_TOKEN="$(pnpm --silent token alice Alice general)"
+pnpm chat general
+```
+
+On PowerShell, set the token with `$env:CHAT_TOKEN = pnpm --silent token alice Alice general`. The client reconnects with backoff and rejoins the room. Durable backends can replay missed frames from the client's last cursor.
+
 Run `pnpm check` for lint, strict type checking, and automated tests. See the [wire protocol](docs/MESSAGE_PROTOCOL.md) and [implementation tracker](IMPLEMENTATION_PLAN.md).
