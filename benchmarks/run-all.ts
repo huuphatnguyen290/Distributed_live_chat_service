@@ -9,6 +9,7 @@ const scenarios = [
   ['benchmarks/rebalancing/ring.ts'],
   [...workspace, 'benchmarks/websocket/lab.ts', 'rebalance', ...fault, '--output', results + 'rebalance-latest.json'],
   [...workspace, 'benchmarks/websocket/lab.ts', 'failure', ...fault, '--output', results + 'worker-failure-latest.json'],
+  [...workspace, 'benchmarks/websocket/lab.ts', 'gateway', ...fault, '--output', results + 'gateway-restart-latest.json'],
   ...(process.env.BENCHMARK_COMPOSE_PROJECT
     ? [[...workspace, 'benchmarks/websocket/lab.ts', 'broker', ...fault, '--output', results + 'broker-failure-latest.json']]
     : []),
