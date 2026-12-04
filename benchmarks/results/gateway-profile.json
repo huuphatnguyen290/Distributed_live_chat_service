@@ -1,0 +1,148 @@
+{
+  "target": "Three Node.js WebSocket gateways",
+  "recordedAt": "2026-12-04T13:06:09.108Z",
+  "environment": {
+    "node": "24.23.0",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+    "logicalCpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "workload": {
+    "clients": 500,
+    "channels": 25,
+    "publishers": 200,
+    "messagesPerSecond": 500,
+    "trafficSeconds": 15.001067299999999
+  },
+  "throughput": {
+    "acknowledgments": 7500,
+    "deliveries": 150000,
+    "p99DeliveryMs": 40.534015
+  },
+  "metrics": {
+    "gatewayCpuSeconds": 6.249,
+    "peakAggregateRssBytes": 389066752
+  },
+  "windows": [
+    {
+      "idleUs": 7178700,
+      "activeUs": 876941
+    },
+    {
+      "idleUs": 7233330,
+      "activeUs": 816181
+    },
+    {
+      "idleUs": 7249259,
+      "activeUs": 802377
+    }
+  ],
+  "aggregate": {
+    "idleUs": 21661289,
+    "activeUs": 2495499,
+    "highlights": [
+      {
+        "functionName": "writev",
+        "module": null,
+        "timeUs": 1104370
+      },
+      {
+        "functionName": "post",
+        "module": "node:inspector",
+        "timeUs": 152813
+      },
+      {
+        "functionName": "(program)",
+        "module": null,
+        "timeUs": 76203
+      },
+      {
+        "functionName": "writevGeneric",
+        "module": "node:internal/stream_base_commons",
+        "timeUs": 69031
+      },
+      {
+        "functionName": "(anonymous)",
+        "module": "apps/gateway/src/server.ts",
+        "timeUs": 65851
+      },
+      {
+        "functionName": "send",
+        "module": "sender.js",
+        "timeUs": 57334
+      },
+      {
+        "functionName": "writeBuffer",
+        "module": null,
+        "timeUs": 42504
+      },
+      {
+        "functionName": "(anonymous)",
+        "module": "headers.js",
+        "timeUs": 40458
+      },
+      {
+        "functionName": "decode",
+        "module": "packages/nats-client/src/index.ts",
+        "timeUs": 36188
+      },
+      {
+        "functionName": "(anonymous)",
+        "module": null,
+        "timeUs": 34901
+      },
+      {
+        "functionName": "decode",
+        "module": "headers.js",
+        "timeUs": 33173
+      },
+      {
+        "functionName": "iterate",
+        "module": "node_transport.js",
+        "timeUs": 31694
+      },
+      {
+        "functionName": "clearBuffer",
+        "module": "node:internal/streams/writable",
+        "timeUs": 29873
+      },
+      {
+        "functionName": "runMicrotasks",
+        "module": null,
+        "timeUs": 28555
+      },
+      {
+        "functionName": "inst._zod.run",
+        "module": "schemas.js",
+        "timeUs": 27135
+      },
+      {
+        "functionName": "append",
+        "module": "headers.js",
+        "timeUs": 27108
+      },
+      {
+        "functionName": "FastBuffer",
+        "module": "node:internal/buffer",
+        "timeUs": 22862
+      },
+      {
+        "functionName": "encode",
+        "module": "node:internal/encoding",
+        "timeUs": 22061
+      },
+      {
+        "functionName": "deliver",
+        "module": "apps/gateway/src/server.ts",
+        "timeUs": 21190
+      },
+      {
+        "functionName": "onStreamRead",
+        "module": "node:internal/stream_base_commons",
+        "timeUs": 21176
+      }
+    ]
+  }
+}

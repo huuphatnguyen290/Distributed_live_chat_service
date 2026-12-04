@@ -64,6 +64,10 @@ mkdir -p .local/profile
 node --cpu-prof --cpu-prof-dir=.local/profile --env-file-if-exists=.env benchmarks/websocket/lab.ts load --clients 500 --channels 25 --publishers 200 --messages-per-second 500 --duration 8 --ramp-up 2 --settle-seconds 8 --output .local/throughput-500.json
 ```
 
+Three eight-second Node inspector profiles sampled the gateways during a separate 500 sends/s run. The gateways delivered all 150,000 expected frames. Across the three profiles, socket `writev` was the largest active leaf frame at 1.10 seconds of 2.50 seconds total active sample time. Gateway code and NATS decoding each accounted for smaller shares. Aggregated idle samples totaled 21.66 seconds. The gateway scrape window recorded 6.25 aggregate CPU seconds and 371.0 MiB peak aggregate RSS. [Gateway profile summary](../benchmarks/results/gateway-profile.json)
+
+To collect a profile against an existing lab, run a gateway with `node --cpu-prof --cpu-prof-dir=.local/profile --env-file-if-exists=.env apps/gateway/src/main.ts`, drive it with `pnpm benchmark:websocket`, and stop it gracefully to write the profile. The saved gateway summaries use timed profiler windows to separate steady traffic from startup and shutdown.
+
 ## Scaling and failures under traffic
 
 The fault experiments scheduled 60 sends/s for 20 seconds with 25 rooms and 50 publishers. They used the same local three-gateway deployment.
@@ -74,11 +78,18 @@ The fault experiments scheduled 60 sends/s for 20 seconds with 25 rooms and 50 p
 | Kill a worker, default 30 s ack timeout | 6.37 s, 24 partitions moved | 1,200 | 20,112 | 0 | 0 |
 | Kill a worker, 5 s ack timeout | 6.22 s, 24 partitions moved | 1,200 | 24,000 | 0 | 0 |
 | Kill the outcome stream leader | 7.09 s, new leader elected | 1,025 | 20,500 | 0 | 0 |
+| Kill and restart one gateway | 2.38 s until listening, including a 2 s outage | 1,139 | 22,780 | 0 | 0 |
 
 In the first worker-kill run, 424 of 500 viewers connected. The other 76 connections returned Windows socket address-in-use errors after the sweep. Redelivery of outstanding ingress drove p99 to 26.86 seconds. A follow-up with three fixed gateway ports and `CHAT_ACK_WAIT_MS=5000` connected all 500 viewers and measured 5.10 seconds p99. This is a comparison of two runs that also differed in connected viewer count. The integration suite separately holds a real ingress delivery unacknowledged, closes the owning connection, and tests recovery through the same durable consumer.
 
 Killing the broker caused 166 clients to disconnect and all 166 to resume. One send had an unconfirmed acknowledgment and 174 publisher slots fell while their client was unavailable. These are tracked separately from the 20,500 expected deliveries for persisted sends. The fault run exited nonzero to surface the unconfirmed send.
 
+Restarting the gateway disconnected 167 of 500 viewers. All 167 resumed and recovered missed messages by sequence cursor. The other gateways continued serving traffic. The generator skipped 61 publisher slots during disconnects, and every one of its 1,139 sends was acknowledged. Including replay, p99 was 2.58 seconds. [Gateway restart artifact](../benchmarks/results/gateway-restart.json)
+
 Set `BENCHMARK_COMPOSE_PROJECT` to your local Compose project to let the scaling scenario start a fifth broker or the broker failure scenario terminate and restore the stream leader. Use the same workload flags as above with `pnpm benchmark:rebalance`, `pnpm benchmark:failure`, or `pnpm benchmark:broker-failure`. Set `BENCHMARK_GATEWAY_BASE_PORT` to an available starting port to use three consecutive fixed gateway ports. `pnpm benchmark:summarize <report paths>` exports a compact JSON record of the reports.
 
-`pnpm benchmark:all` runs the moderation, hash-ring, live scaling, worker failure, and 10,000-viewer workloads in sequence. It adds the broker failure scenario when `BENCHMARK_COMPOSE_PROJECT` is set. The live runs write separate `*-latest.json` reports.
+```sh
+pnpm benchmark:gateway-restart --clients 500 --channels 25 --publishers 50 --messages-per-second 60 --duration 20 --ramp-up 2 --settle-seconds 20 --output benchmarks/results/gateway-restart-latest.json
+```
+
+`pnpm benchmark:all` runs the moderation, hash-ring, live scaling, worker failure, gateway restart, and 10,000-viewer workloads in sequence. It adds the broker failure scenario when `BENCHMARK_COMPOSE_PROJECT` is set. The live runs write separate `*-latest.json` reports.
