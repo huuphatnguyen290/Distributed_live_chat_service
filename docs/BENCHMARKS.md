@@ -61,7 +61,7 @@ A Node.js CPU profile of the 500 sends/s generator recorded 2.92 seconds of acti
 
 ```sh
 mkdir -p .local/profile
-node --cpu-prof --cpu-prof-dir=.local/profile --env-file-if-exists=.env benchmarks/websocket/lab.ts load --clients 500 --channels 25 --publishers 200 --messages-per-second 500 --duration 8 --ramp-up 2 --settle-seconds 8 --output .local/throughput-500.json
+node --cpu-prof --cpu-prof-dir=.local/profile --env-file-if-exists=.env benchmarks/websocket/lab.ts load --clients 500 --channels 25 --publishers 200 --messages-per-second 500 --duration 8 --ramp-up 2 --settle-seconds 12 --output .local/throughput-500.json
 ```
 
 Three eight-second Node inspector profiles sampled the gateways during a separate 500 sends/s run. The gateways delivered all 150,000 expected frames. Across the three profiles, socket `writev` was the largest active leaf frame at 1.10 seconds of 2.50 seconds total active sample time. Gateway code and NATS decoding each accounted for smaller shares. Aggregated idle samples totaled 21.66 seconds. The gateway scrape window recorded 6.25 aggregate CPU seconds and 371.0 MiB peak aggregate RSS. [Gateway profile summary](../benchmarks/results/gateway-profile.json)
