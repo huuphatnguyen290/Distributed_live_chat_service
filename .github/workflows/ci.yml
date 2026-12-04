@@ -25,4 +25,4 @@ jobs:
           export NATS_URLS=nats://127.0.0.1:4222,nats://127.0.0.1:4223,nats://127.0.0.1:4224,nats://127.0.0.1:4225
           trap 'docker compose down' EXIT
           docker compose up -d --wait --wait-timeout 60
-          RUN_NATS_TESTS=1 pnpm test distributed
+          RUN_NATS_TESTS=1 pnpm test
