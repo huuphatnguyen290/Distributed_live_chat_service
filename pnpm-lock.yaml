@@ -106,6 +106,9 @@ importers:
       '@nats-io/jetstream':
         specifier: ^3.0.0
         version: 3.5.0
+      '@nats-io/kv':
+        specifier: ^3.0.0
+        version: 3.5.0
       '@nats-io/transport-node':
         specifier: ^3.0.0
         version: 3.5.0
@@ -217,6 +220,10 @@ packages:
 
   '@nats-io/jetstream@3.5.0':
     resolution: {integrity: sha512-+auzo9mYvcsqq+H1ZBdSslkiPF96W4zbqpAT9Ni6ComcaA+j9cLpGGYYWpDqJCRrArZ8AxVAYvd7IxukZ/9z7w==}
+    engines: {node: '>= 22'}
+
+  '@nats-io/kv@3.5.0':
+    resolution: {integrity: sha512-uxTiE79FxSYwvRZtW4B+rKc48ZR6VMyMkDCzhHQovQGL/6o6JJ10kQTxuenFwPmeTh6jC/kt75SjgPxuoX3Ftg==}
     engines: {node: '>= 22'}
 
   '@nats-io/nats-core@3.5.0':
@@ -1240,6 +1247,11 @@ snapshots:
 
   '@nats-io/jetstream@3.5.0':
     dependencies:
+      '@nats-io/nats-core': 3.5.0
+
+  '@nats-io/kv@3.5.0':
+    dependencies:
+      '@nats-io/jetstream': 3.5.0
       '@nats-io/nats-core': 3.5.0
 
   '@nats-io/nats-core@3.5.0':
