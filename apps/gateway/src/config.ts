@@ -22,6 +22,7 @@ const configSchema = z.object({
   AUTH_TIMEOUT_MS: positiveInt.default(5000),
   METRICS_ENABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   TRUST_EDGE_PROXY: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+  CHANNEL_ADMIN_TOKEN: z.preprocess((value) => value === '' ? undefined : value, z.string().min(32).max(256).optional()),
   SEND_RATE: positiveInt.default(5),
   SEND_BURST: positiveInt.default(10),
   CHANNEL_SEND_RATE: positiveInt.default(300),
