@@ -1,0 +1,960 @@
+{
+  "results": [
+    {
+      "recordedAt": "2026-12-04T12:08:22.732Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 100,
+        "channels": 100,
+        "publishers": 100,
+        "messages-per-second": 100,
+        "duration": 5,
+        "ramp-up": 1,
+        "settle-seconds": 15,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:50182/ws",
+          "ws://127.0.0.1:50183/ws",
+          "ws://127.0.0.1:50184/ws"
+        ],
+        "output": ".local/lab-100.json"
+      },
+      "trafficSeconds": 5.000639799999999,
+      "requested": 500,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 100,
+        "joined": 100,
+        "readyAtEnd": 100,
+        "timeToConnectMs": 809.5037000000002,
+        "connectLatencyMs": {
+          "samples": 100,
+          "mean": 11.91944192,
+          "max": 22.560767,
+          "p50": 9.732095,
+          "p90": 21.151743,
+          "p95": 22.282239,
+          "p99": 22.478847
+        },
+        "initialErrors": {},
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 500,
+        "acknowledged": 500,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 500,
+        "received": 500,
+        "missing": 0,
+        "acceptedObserved": 500,
+        "uniqueDeliveries": 500,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 500,
+          "mean": 3.136155648,
+          "max": 12.992511,
+          "p50": 3.053567,
+          "p90": 3.375103,
+          "p95": 3.514367,
+          "p99": 5.226495
+        },
+        "totalObservedFrames": 500,
+        "inputPerSecond": 99.98720563716668,
+        "acceptedObservedPerSecond": 99.98720563716668,
+        "uniqueViewerDeliveriesPerSecond": 99.98720563716668
+      },
+      "generator": {
+        "peakRssBytes": 98869248,
+        "userCpuUs": 188000,
+        "systemCpuUs": 47000
+      },
+      "scenario": "load",
+      "changes": [],
+      "gateways": {
+        "samples": 5,
+        "peakAggregateRssBytes": 308350976,
+        "peakConcurrentConnections": 100,
+        "observedCpuSeconds": 0.2659999999999998
+      }
+    },
+    {
+      "recordedAt": "2026-12-04T12:08:33.723Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 500,
+        "channels": 100,
+        "publishers": 100,
+        "messages-per-second": 100,
+        "duration": 6,
+        "ramp-up": 2,
+        "settle-seconds": 15,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:50298/ws",
+          "ws://127.0.0.1:50299/ws",
+          "ws://127.0.0.1:50297/ws"
+        ],
+        "output": ".local/lab-500.json"
+      },
+      "trafficSeconds": 6.0004795,
+      "requested": 600,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 500,
+        "joined": 500,
+        "readyAtEnd": 500,
+        "timeToConnectMs": 1820.049,
+        "connectLatencyMs": {
+          "samples": 500,
+          "mean": 23.403921408,
+          "max": 37.289983,
+          "p50": 22.724607,
+          "p90": 29.884415,
+          "p95": 34.635775,
+          "p99": 36.077567
+        },
+        "initialErrors": {},
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 600,
+        "acknowledged": 600,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 3000,
+        "received": 3000,
+        "missing": 0,
+        "acceptedObserved": 600,
+        "uniqueDeliveries": 3000,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 3000,
+          "mean": 3.1334884693333334,
+          "max": 8.896511,
+          "p50": 3.071999,
+          "p90": 3.448831,
+          "p95": 3.573759,
+          "p99": 4.513791
+        },
+        "totalObservedFrames": 3000,
+        "inputPerSecond": 99.99200897194966,
+        "acceptedObservedPerSecond": 99.99200897194966,
+        "uniqueViewerDeliveriesPerSecond": 499.9600448597483
+      },
+      "generator": {
+        "peakRssBytes": 115294208,
+        "userCpuUs": 297000,
+        "systemCpuUs": 281000
+      },
+      "scenario": "load",
+      "changes": [],
+      "gateways": {
+        "samples": 7,
+        "peakAggregateRssBytes": 338866176,
+        "peakConcurrentConnections": 500,
+        "observedCpuSeconds": 0.4830000000000001
+      }
+    },
+    {
+      "recordedAt": "2026-12-04T12:08:47.823Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 1000,
+        "channels": 100,
+        "publishers": 100,
+        "messages-per-second": 100,
+        "duration": 7,
+        "ramp-up": 4,
+        "settle-seconds": 15,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:50819/ws",
+          "ws://127.0.0.1:50820/ws",
+          "ws://127.0.0.1:50821/ws"
+        ],
+        "output": ".local/lab-1000.json"
+      },
+      "trafficSeconds": 7.0006537,
+      "requested": 700,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 1000,
+        "joined": 1000,
+        "readyAtEnd": 1000,
+        "timeToConnectMs": 3818.1451999999995,
+        "connectLatencyMs": {
+          "samples": 1000,
+          "mean": 20.92066816,
+          "max": 36.175871,
+          "p50": 20.054015,
+          "p90": 25.346047,
+          "p95": 29.933567,
+          "p99": 35.127295
+        },
+        "initialErrors": {},
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 700,
+        "acknowledged": 700,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 7000,
+        "received": 7000,
+        "missing": 0,
+        "acceptedObserved": 700,
+        "uniqueDeliveries": 7000,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 7000,
+          "mean": 3.1906859885714285,
+          "max": 16.392191,
+          "p50": 3.104767,
+          "p90": 3.430399,
+          "p95": 3.573759,
+          "p99": 5.050367
+        },
+        "totalObservedFrames": 7000,
+        "inputPerSecond": 99.99066230057916,
+        "acceptedObservedPerSecond": 99.99066230057916,
+        "uniqueViewerDeliveriesPerSecond": 999.9066230057916
+      },
+      "generator": {
+        "peakRssBytes": 121528320,
+        "userCpuUs": 421000,
+        "systemCpuUs": 328000
+      },
+      "scenario": "load",
+      "changes": [],
+      "gateways": {
+        "samples": 10,
+        "peakAggregateRssBytes": 336265216,
+        "peakConcurrentConnections": 1000,
+        "observedCpuSeconds": 1.1879999999999997
+      }
+    },
+    {
+      "recordedAt": "2026-12-04T12:09:07.268Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 2500,
+        "channels": 100,
+        "publishers": 100,
+        "messages-per-second": 100,
+        "duration": 8,
+        "ramp-up": 8,
+        "settle-seconds": 15,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:52902/ws",
+          "ws://127.0.0.1:52903/ws",
+          "ws://127.0.0.1:52901/ws"
+        ],
+        "output": ".local/lab-2500.json"
+      },
+      "trafficSeconds": 8.0001137,
+      "requested": 800,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 2500,
+        "joined": 2500,
+        "readyAtEnd": 2500,
+        "timeToConnectMs": 7879.369599999999,
+        "connectLatencyMs": {
+          "samples": 2500,
+          "mean": 24.7734370304,
+          "max": 47.808511,
+          "p50": 24.035327,
+          "p90": 28.000255,
+          "p95": 30.474239,
+          "p99": 47.120383
+        },
+        "initialErrors": {},
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 800,
+        "acknowledged": 800,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 20000,
+        "received": 20000,
+        "missing": 0,
+        "acceptedObserved": 800,
+        "uniqueDeliveries": 20000,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 20000,
+          "mean": 3.3801822207999996,
+          "max": 50.036735,
+          "p50": 3.143679,
+          "p90": 3.500031,
+          "p95": 3.667967,
+          "p99": 9.797631
+        },
+        "totalObservedFrames": 20000,
+        "inputPerSecond": 99.99857877019923,
+        "acceptedObservedPerSecond": 99.99857877019923,
+        "uniqueViewerDeliveriesPerSecond": 2499.964469254981
+      },
+      "generator": {
+        "peakRssBytes": 159641600,
+        "userCpuUs": 969000,
+        "systemCpuUs": 844000
+      },
+      "scenario": "load",
+      "changes": [],
+      "gateways": {
+        "samples": 15,
+        "peakAggregateRssBytes": 352677888,
+        "peakConcurrentConnections": 2500,
+        "observedCpuSeconds": 2.5010000000000003
+      }
+    },
+    {
+      "recordedAt": "2026-12-04T12:09:32.590Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 5000,
+        "channels": 100,
+        "publishers": 100,
+        "messages-per-second": 100,
+        "duration": 10,
+        "ramp-up": 12,
+        "settle-seconds": 15,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:55432/ws",
+          "ws://127.0.0.1:55433/ws",
+          "ws://127.0.0.1:55434/ws"
+        ],
+        "output": ".local/lab-5000.json"
+      },
+      "trafficSeconds": 10.000209799999999,
+      "requested": 1000,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 5000,
+        "joined": 5000,
+        "readyAtEnd": 5000,
+        "timeToConnectMs": 11915.5743,
+        "connectLatencyMs": {
+          "samples": 5000,
+          "mean": 34.3400431616,
+          "max": 60.850175,
+          "p50": 33.619967,
+          "p90": 37.617663,
+          "p95": 40.599551,
+          "p99": 55.934975
+        },
+        "initialErrors": {},
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 1000,
+        "acknowledged": 1000,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 50000,
+        "received": 50000,
+        "missing": 0,
+        "acceptedObserved": 1000,
+        "uniqueDeliveries": 50000,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 50000,
+          "mean": 3.45974003712,
+          "max": 105.709567,
+          "p50": 2.988031,
+          "p90": 3.356671,
+          "p95": 3.516415,
+          "p99": 9.658367
+        },
+        "totalObservedFrames": 50000,
+        "inputPerSecond": 99.99790204401513,
+        "acceptedObservedPerSecond": 99.99790204401513,
+        "uniqueViewerDeliveriesPerSecond": 4999.895102200757
+      },
+      "generator": {
+        "peakRssBytes": 175984640,
+        "userCpuUs": 1500000,
+        "systemCpuUs": 1813000
+      },
+      "scenario": "load",
+      "changes": [],
+      "gateways": {
+        "samples": 21,
+        "peakAggregateRssBytes": 359374848,
+        "peakConcurrentConnections": 5000,
+        "observedCpuSeconds": 3.828
+      }
+    },
+    {
+      "recordedAt": "2026-12-04T12:10:17.677Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 10000,
+        "channels": 100,
+        "publishers": 100,
+        "messages-per-second": 100,
+        "duration": 20,
+        "ramp-up": 22,
+        "settle-seconds": 15,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:60988/ws",
+          "ws://127.0.0.1:60986/ws",
+          "ws://127.0.0.1:60987/ws"
+        ],
+        "output": ".local/lab-10000.json"
+      },
+      "trafficSeconds": 20.0000937,
+      "requested": 2000,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 10000,
+        "joined": 10000,
+        "readyAtEnd": 10000,
+        "timeToConnectMs": 21878.425900000002,
+        "connectLatencyMs": {
+          "samples": 10000,
+          "mean": 48.6072066048,
+          "max": 180.486143,
+          "p50": 43.188223,
+          "p90": 63.143935,
+          "p95": 64.225279,
+          "p99": 68.354047
+        },
+        "initialErrors": {},
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 2000,
+        "acknowledged": 2000,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 200000,
+        "received": 200000,
+        "missing": 0,
+        "acceptedObserved": 2000,
+        "uniqueDeliveries": 200000,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 200000,
+          "mean": 4.05864280576,
+          "max": 203.292671,
+          "p50": 3.264511,
+          "p90": 3.780607,
+          "p95": 3.983359,
+          "p99": 15.654911
+        },
+        "totalObservedFrames": 200000,
+        "inputPerSecond": 99.99953150219491,
+        "acceptedObservedPerSecond": 99.99953150219491,
+        "uniqueViewerDeliveriesPerSecond": 9999.953150219491
+      },
+      "generator": {
+        "peakRssBytes": 261808128,
+        "userCpuUs": 3281000,
+        "systemCpuUs": 5343000
+      },
+      "scenario": "load",
+      "changes": [],
+      "gateways": {
+        "samples": 41,
+        "peakAggregateRssBytes": 377294848,
+        "peakConcurrentConnections": 10000,
+        "observedCpuSeconds": 8.108
+      }
+    },
+    {
+      "recordedAt": "2026-12-04T12:10:55.283Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 500,
+        "channels": 25,
+        "publishers": 50,
+        "messages-per-second": 60,
+        "duration": 20,
+        "ramp-up": 2,
+        "settle-seconds": 20,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:49155/ws",
+          "ws://127.0.0.1:49156/ws",
+          "ws://127.0.0.1:49157/ws"
+        ],
+        "output": ".local/lab-rebalance.json"
+      },
+      "trafficSeconds": 20.000289499999997,
+      "requested": 1200,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 500,
+        "joined": 500,
+        "readyAtEnd": 500,
+        "timeToConnectMs": 1855.6842000000001,
+        "connectLatencyMs": {
+          "samples": 500,
+          "mean": 55.936417792,
+          "max": 85.786623,
+          "p50": 52.461567,
+          "p90": 57.704447,
+          "p95": 84.606975,
+          "p99": 85.000191
+        },
+        "initialErrors": {},
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 1200,
+        "acknowledged": 1200,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 24000,
+        "received": 24000,
+        "missing": 0,
+        "acceptedObserved": 1200,
+        "uniqueDeliveries": 24000,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 24000,
+          "mean": 3.8548589226666667,
+          "max": 282.329087,
+          "p50": 3.166207,
+          "p90": 3.624959,
+          "p95": 3.919871,
+          "p99": 12.238847
+        },
+        "totalObservedFrames": 24000,
+        "inputPerSecond": 59.99913151257137,
+        "acceptedObservedPerSecond": 59.99913151257137,
+        "uniqueViewerDeliveriesPerSecond": 1199.9826302514273
+      },
+      "generator": {
+        "peakRssBytes": 118284288,
+        "userCpuUs": 437000,
+        "systemCpuUs": 703000
+      },
+      "scenario": "rebalance",
+      "changes": [
+        {
+          "event": "scale-out",
+          "durationMs": 4325.6758,
+          "movedPartitions": 11,
+          "addedBroker": true
+        }
+      ],
+      "gateways": {
+        "samples": 21,
+        "peakAggregateRssBytes": 328613888,
+        "peakConcurrentConnections": 500,
+        "observedCpuSeconds": 1.8270000000000004
+      }
+    },
+    {
+      "recordedAt": "2026-12-04T12:11:33.156Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 500,
+        "channels": 25,
+        "publishers": 50,
+        "messages-per-second": 60,
+        "duration": 20,
+        "ramp-up": 2,
+        "settle-seconds": 20,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:49157/ws",
+          "ws://127.0.0.1:49158/ws",
+          "ws://127.0.0.1:49159/ws"
+        ],
+        "output": ".local/lab-failure.json"
+      },
+      "trafficSeconds": 20.0008569,
+      "requested": 1200,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 500,
+        "joined": 424,
+        "readyAtEnd": 424,
+        "timeToConnectMs": 1848.8009000000002,
+        "connectLatencyMs": {
+          "samples": 424,
+          "mean": 54.66166098113207,
+          "max": 81.919999,
+          "p50": 51.740671,
+          "p90": 60.686335,
+          "p95": 81.002495,
+          "p99": 81.592319
+        },
+        "initialErrors": {
+          "connect EADDRINUSE 127.0.0.1:49157": 76
+        },
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 1200,
+        "acknowledged": 1200,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 20112,
+        "received": 20112,
+        "missing": 0,
+        "acceptedObserved": 1200,
+        "uniqueDeliveries": 20112,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 20112,
+          "mean": 1352.7451160540973,
+          "max": 30014.439423,
+          "p50": 3.188735,
+          "p90": 1885.339647,
+          "p95": 13648.265215,
+          "p99": 26860.322815
+        },
+        "totalObservedFrames": 20112,
+        "inputPerSecond": 59.997429410136924,
+        "acceptedObservedPerSecond": 59.997429410136924,
+        "uniqueViewerDeliveriesPerSecond": 1005.5569169138948
+      },
+      "generator": {
+        "peakRssBytes": 117153792,
+        "userCpuUs": 875000,
+        "systemCpuUs": 734000
+      },
+      "scenario": "failure",
+      "changes": [
+        {
+          "event": "worker-killed",
+          "ownershipRecoveryMs": 6374.1427,
+          "movedPartitions": 24
+        }
+      ],
+      "gateways": {
+        "samples": 32,
+        "peakAggregateRssBytes": 324874240,
+        "peakConcurrentConnections": 424,
+        "observedCpuSeconds": 1.4059999999999997
+      }
+    },
+    {
+      "recordedAt": "2026-12-04T12:13:37.106Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 500,
+        "channels": 25,
+        "publishers": 50,
+        "messages-per-second": 60,
+        "duration": 20,
+        "ramp-up": 2,
+        "settle-seconds": 20,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:18820/ws",
+          "ws://127.0.0.1:18821/ws",
+          "ws://127.0.0.1:18822/ws"
+        ],
+        "output": ".local/lab-failure-tuned.json"
+      },
+      "trafficSeconds": 20.0003262,
+      "requested": 1200,
+      "rateUnscheduled": 0,
+      "skipped": 0,
+      "errors": 0,
+      "connections": {
+        "requested": 500,
+        "joined": 500,
+        "readyAtEnd": 500,
+        "timeToConnectMs": 1817.6196000000004,
+        "connectLatencyMs": {
+          "samples": 500,
+          "mean": 22.981279744,
+          "max": 37.847039,
+          "p50": 20.086783,
+          "p90": 33.226751,
+          "p95": 36.863999,
+          "p99": 37.060607
+        },
+        "initialErrors": {},
+        "disconnects": 0,
+        "reconnected": 0,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 1200,
+        "acknowledged": 1200,
+        "unconfirmed": 0,
+        "rejected": 0,
+        "expected": 24000,
+        "received": 24000,
+        "missing": 0,
+        "acceptedObserved": 1200,
+        "uniqueDeliveries": 24000,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 24000,
+          "mean": 213.62513924266665,
+          "max": 6069.157887,
+          "p50": 3.375103,
+          "p90": 4.280319,
+          "p95": 1795.162111,
+          "p99": 5104.467967
+        },
+        "totalObservedFrames": 24000,
+        "inputPerSecond": 59.999021415960705,
+        "acceptedObservedPerSecond": 59.999021415960705,
+        "uniqueViewerDeliveriesPerSecond": 1199.980428319214
+      },
+      "generator": {
+        "peakRssBytes": 117358592,
+        "userCpuUs": 781000,
+        "systemCpuUs": 328000
+      },
+      "scenario": "failure",
+      "deployment": {
+        "gateways": 3,
+        "initialWorkers": 4,
+        "logicalPartitions": 64,
+        "replicas": 3,
+        "ackWaitMs": 5000,
+        "workerLeaseMs": 6000
+      },
+      "changes": [
+        {
+          "event": "worker-killed",
+          "ownershipRecoveryMs": 6220.384499999999,
+          "movedPartitions": 24
+        }
+      ],
+      "gateways": {
+        "samples": 21,
+        "peakAggregateRssBytes": 324608000,
+        "peakConcurrentConnections": 500,
+        "observedCpuSeconds": 1.7339999999999998
+      }
+    },
+    {
+      "recordedAt": "2026-12-04T12:12:18.123Z",
+      "environment": {
+        "node": "24.23.0",
+        "platform": "win32",
+        "release": "10.0.26300",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+        "logicalCpus": 16,
+        "memoryBytes": 33405853696
+      },
+      "workload": {
+        "clients": 500,
+        "channels": 25,
+        "publishers": 50,
+        "messages-per-second": 60,
+        "duration": 20,
+        "ramp-up": 2,
+        "settle-seconds": 20,
+        "client-offset": 0,
+        "seed": 42,
+        "urls": [
+          "ws://127.0.0.1:55440/ws",
+          "ws://127.0.0.1:55441/ws",
+          "ws://127.0.0.1:55442/ws"
+        ],
+        "output": ".local/lab-broker-failure.json"
+      },
+      "trafficSeconds": 20.0008228,
+      "requested": 1200,
+      "rateUnscheduled": 0,
+      "skipped": 174,
+      "errors": 0,
+      "connections": {
+        "requested": 500,
+        "joined": 500,
+        "readyAtEnd": 500,
+        "timeToConnectMs": 1820.9483000000005,
+        "connectLatencyMs": {
+          "samples": 500,
+          "mean": 25.004965888,
+          "max": 41.058303,
+          "p50": 22.495231,
+          "p90": 29.278207,
+          "p95": 39.714815,
+          "p99": 39.976959
+        },
+        "initialErrors": {},
+        "disconnects": 166,
+        "reconnected": 166,
+        "recoveryFailures": 0
+      },
+      "delivery": {
+        "sent": 1026,
+        "acknowledged": 1025,
+        "unconfirmed": 1,
+        "rejected": 0,
+        "expected": 20500,
+        "received": 20500,
+        "missing": 0,
+        "acceptedObserved": 1025,
+        "uniqueDeliveries": 20500,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "idConflicts": 0,
+        "latencyMs": {
+          "samples": 20500,
+          "mean": 1014.3056883012683,
+          "max": 7927.234559,
+          "p50": 3.344383,
+          "p90": 4722.786303,
+          "p95": 5888.802815,
+          "p99": 7142.899711
+        },
+        "totalObservedFrames": 20500,
+        "inputPerSecond": 51.297889604821655,
+        "acceptedObservedPerSecond": 51.24789166173703,
+        "uniqueViewerDeliveriesPerSecond": 1024.9578332347407
+      },
+      "generator": {
+        "peakRssBytes": 125120512,
+        "userCpuUs": 797000,
+        "systemCpuUs": 750000
+      },
+      "scenario": "broker",
+      "changes": [
+        {
+          "event": "broker-killed",
+          "oldLeader": "nats-1",
+          "newLeader": "nats-2",
+          "leaderRecoveryMs": 7090.6449999999995
+        }
+      ],
+      "gateways": {
+        "samples": 41,
+        "peakAggregateRssBytes": 334139392,
+        "peakConcurrentConnections": 500,
+        "observedCpuSeconds": 1.9379999999999997
+      }
+    }
+  ]
+}
