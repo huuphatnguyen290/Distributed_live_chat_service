@@ -25,3 +25,7 @@ pnpm chat general
 On PowerShell, set the token with `$env:CHAT_TOKEN = pnpm --silent token alice Alice general`. The client reconnects with backoff and rejoins the room. Durable backends can replay missed frames from the client's last cursor.
 
 Run `pnpm check` for lint, strict type checking, and automated tests. See the [wire protocol](docs/MESSAGE_PROTOCOL.md) and [implementation tracker](IMPLEMENTATION_PLAN.md).
+
+## Run the four-broker cluster
+
+Set `NATS_PASSWORD` and `NATS_ROUTE_PASSWORD` in `.env` to separate random hex strings. Run `docker compose up -d --wait` to start the brokers. Each broker has persistent JetStream storage, authenticated client and route ports, and a loopback-only monitoring endpoint. The client ports on the host are 4222 through 4225. Monitoring is available at `/healthz`, `/routez`, and `/jsz` on ports 18222 through 18225.
