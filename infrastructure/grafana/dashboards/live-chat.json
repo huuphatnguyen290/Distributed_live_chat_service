@@ -1,0 +1,68 @@
+{
+  "uid": "live-chat",
+  "title": "Distributed Live Chat",
+  "schemaVersion": 40,
+  "version": 1,
+  "refresh": "5s",
+  "time": {"from": "now-30m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "title": "Open WebSockets",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "chat-metrics"},
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 7},
+      "targets": [{"refId": "A", "expr": "chat_websocket_connections", "legendFormat": "{{instance}}"}]
+    },
+    {
+      "id": 2,
+      "title": "Messages and viewer deliveries per second",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "chat-metrics"},
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 7},
+      "targets": [
+        {"refId": "A", "expr": "sum(rate(chat_gateway_ingress_total[1m]))", "legendFormat": "Incoming"},
+        {"refId": "B", "expr": "sum(rate(chat_gateway_persisted_total[1m]))", "legendFormat": "Persisted"},
+        {"refId": "C", "expr": "sum(rate(chat_gateway_deliveries_total[1m]))", "legendFormat": "Viewer deliveries"}
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Gateway delivery delay p99",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "chat-metrics"},
+      "gridPos": {"x": 0, "y": 7, "w": 12, "h": 7},
+      "fieldConfig": {"defaults": {"unit": "ms"}},
+      "targets": [{"refId": "A", "expr": "1000 * histogram_quantile(0.99, sum by (le) (rate(chat_gateway_delivery_delay_seconds_bucket[2m])))", "legendFormat": "Ingress timestamp to live fan-out"}]
+    },
+    {
+      "id": 4,
+      "title": "Moderation decisions per second",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "chat-metrics"},
+      "gridPos": {"x": 12, "y": 7, "w": 12, "h": 7},
+      "targets": [
+        {"refId": "A", "expr": "sum(rate(chat_worker_moderation_allowed_total[1m]))", "legendFormat": "Allowed"},
+        {"refId": "B", "expr": "sum(rate(chat_worker_moderation_blocked_total[1m]))", "legendFormat": "Blocked"},
+        {"refId": "C", "expr": "sum(rate(chat_worker_moderation_flagged_total[1m]))", "legendFormat": "Flagged"}
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Gateway memory",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "chat-metrics"},
+      "gridPos": {"x": 0, "y": 14, "w": 12, "h": 7},
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "targets": [{"refId": "A", "expr": "process_resident_memory_bytes{job=\"gateways\"}", "legendFormat": "{{instance}}"}]
+    },
+    {
+      "id": 6,
+      "title": "Gateway CPU cores in use",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "chat-metrics"},
+      "gridPos": {"x": 12, "y": 14, "w": 12, "h": 7},
+      "targets": [{"refId": "A", "expr": "rate(process_cpu_seconds_total{job=\"gateways\"}[1m])", "legendFormat": "{{instance}}"}]
+    }
+  ]
+}

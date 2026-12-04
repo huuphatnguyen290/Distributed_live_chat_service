@@ -1,0 +1,8 @@
+services:
+  coordinator:
+    environment:
+      OPS_WORKERS: http://worker-1:9100,http://worker-2:9100,http://worker-3:9100,http://worker-4:9100,http://worker-5:9100
+      OPS_BROKERS: http://nats-1:8222,http://nats-2:8222,http://nats-3:8222,http://nats-4:8222,http://nats-5:8222
+  prometheus:
+    volumes:
+      - "./infrastructure/prometheus/prometheus.scale.yml:/etc/prometheus/prometheus.yml:ro"

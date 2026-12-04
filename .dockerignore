@@ -1,0 +1,12 @@
+.git
+.agents
+.codex
+.local
+.env
+.env.*
+AGENTS.md
+IMPLEMENTATION_PLAN.md
+**/node_modules
+**/coverage
+**/dist
+*.log
