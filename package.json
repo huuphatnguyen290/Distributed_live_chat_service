@@ -8,6 +8,7 @@
     "dev": "node --env-file-if-exists=.env apps/gateway/src/main.ts",
     "token": "node --env-file-if-exists=.env apps/gateway/src/dev-token.ts",
     "chat": "node apps/gateway/src/chat-client.ts",
+    "benchmark:moderation": "node --expose-gc benchmarks/moderation/run.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
