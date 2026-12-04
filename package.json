@@ -8,6 +8,7 @@
     "dev": "node --env-file-if-exists=.env apps/gateway/src/main.ts",
     "nats:setup": "node --env-file-if-exists=.env packages/nats-client/src/setup.ts",
     "worker": "node --env-file-if-exists=.env apps/chat-worker/src/main.ts",
+    "coordinator": "node --env-file-if-exists=.env apps/coordinator/src/main.ts",
     "token": "node --env-file-if-exists=.env apps/gateway/src/dev-token.ts",
     "chat": "node apps/gateway/src/chat-client.ts",
     "benchmark:moderation": "node --expose-gc benchmarks/moderation/run.ts",
