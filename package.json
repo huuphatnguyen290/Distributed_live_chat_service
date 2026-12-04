@@ -25,6 +25,7 @@
     "benchmark:failure": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts failure",
     "benchmark:broker-failure": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts broker",
     "benchmark:summarize": "node benchmarks/websocket/summarize.ts",
+    "benchmark:all": "node --env-file-if-exists=.env benchmarks/run-all.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

@@ -1,0 +1,83 @@
+{
+  "target": "WebSocket load generator process",
+  "recordedAt": "2026-12-04T13:00:45.130Z",
+  "environment": {
+    "node": "24.23.0",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+    "logicalCpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "workload": {
+    "clients": 500,
+    "channels": 25,
+    "publishers": 200,
+    "messagesPerSecond": 500,
+    "trafficSeconds": 8
+  },
+  "activeUs": 2923962,
+  "idleUs": 9777323,
+  "highlights": [
+    {
+      "functionName": "(program)",
+      "module": null,
+      "timeUs": 971359
+    },
+    {
+      "functionName": "listOnTimeout",
+      "module": "node:internal/timers",
+      "timeUs": 250235
+    },
+    {
+      "functionName": "processTimers",
+      "module": "node:internal/timers",
+      "timeUs": 159133
+    },
+    {
+      "functionName": "(anonymous)",
+      "module": "benchmarks/websocket/client.ts",
+      "timeUs": 113347
+    },
+    {
+      "functionName": "internalConnect",
+      "module": "node:net",
+      "timeUs": 88350
+    },
+    {
+      "functionName": "writev",
+      "module": null,
+      "timeUs": 79332
+    },
+    {
+      "functionName": "runLoad",
+      "module": "benchmarks/websocket/load.ts",
+      "timeUs": 71321
+    },
+    {
+      "functionName": "onStreamRead",
+      "module": "node:internal/stream_base_commons",
+      "timeUs": 41732
+    },
+    {
+      "functionName": "emit",
+      "module": "node:events",
+      "timeUs": 36291
+    },
+    {
+      "functionName": "compileSourceTextModule",
+      "module": "node:internal/modules/esm/utils",
+      "timeUs": 33144
+    },
+    {
+      "functionName": "delivery",
+      "module": "benchmarks/websocket/tracker.ts",
+      "timeUs": 32559
+    },
+    {
+      "functionName": "spawn",
+      "module": "node:internal/child_process",
+      "timeUs": 31782
+    }
+  ]
+}
