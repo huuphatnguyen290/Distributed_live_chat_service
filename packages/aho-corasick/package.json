@@ -1,0 +1,6 @@
+{
+  "name": "@live-chat/aho-corasick",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts"
+}

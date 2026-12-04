@@ -5,7 +5,10 @@
   "packageManager": "pnpm@10.34.9",
   "engines": { "node": ">=24" },
   "scripts": {
-    "test": "vitest run --passWithNoTests",
+    "dev": "node --env-file-if-exists=.env apps/gateway/src/main.ts",
+    "token": "node --env-file-if-exists=.env apps/gateway/src/dev-token.ts",
+    "chat": "node apps/gateway/src/chat-client.ts",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
