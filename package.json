@@ -3,9 +3,7 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.9",
-  "engines": {
-    "node": ">=24"
-  },
+  "engines": { "node": ">=24" },
   "scripts": {
     "dev": "node --env-file-if-exists=.env apps/gateway/src/main.ts",
     "nats:setup": "node --env-file-if-exists=.env packages/nats-client/src/setup.ts",
@@ -15,15 +13,16 @@
     "chat": "node apps/gateway/src/chat-client.ts",
     "benchmark:moderation": "node --expose-gc benchmarks/moderation/run.ts",
     "benchmark:hash-ring": "node benchmarks/rebalancing/ring.ts",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "check": "pnpm typecheck && pnpm lint && pnpm test",
     "benchmark:websocket": "node --env-file-if-exists=.env benchmarks/websocket/run.ts",
     "benchmark:lab": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts load",
     "benchmark:rebalance": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts rebalance",
     "benchmark:failure": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts failure",
-    "benchmark:broker-failure": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts broker"
+    "benchmark:broker-failure": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts broker",
+    "benchmark:summarize": "node benchmarks/websocket/summarize.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
