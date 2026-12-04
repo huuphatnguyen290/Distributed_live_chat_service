@@ -1,4 +1,5 @@
 import type { ChatMessage, IngressMessage, ServerMessage } from '@live-chat/protocol';
+import type { ModerationResult } from '@live-chat/aho-corasick';
 
 export type RoomEvent =
   | { message: ChatMessage }
@@ -10,14 +11,23 @@ export interface ChatBackend {
   subscribe(channelId: string, listener: (event: RoomEvent) => void): RoomSubscription;
 }
 
-export function localBackend(): ChatBackend {
+export function localBackend(moderate: (content: string) => ModerationResult): ChatBackend {
   const listeners = new Map<string, (event: RoomEvent) => void>();
   let sequence = 0;
   return {
-    async submit({ messageId, channelId, userId, username, content, timestamp }) {
-      listeners.get(channelId)?.({
-        message: { type: 'CHAT_MESSAGE', messageId, channelId, userId, username, content, timestamp, sequence: ++sequence },
-      });
+    async submit({ messageId, requestId, channelId, userId, username, content, timestamp }) {
+      const listener = listeners.get(channelId);
+      const decision = moderate(content);
+      if (decision.status === 'blocked') {
+        listener?.({ userId, message: { type: 'MESSAGE_REJECTED', requestId, messageId, code: 'MODERATION_BLOCKED' } });
+      } else {
+        listener?.({
+          message: {
+            type: 'CHAT_MESSAGE', messageId, channelId, userId, username, content: decision.content, timestamp,
+            sequence: ++sequence,
+          },
+        });
+      }
       return 'received';
     },
     subscribe(channelId, listener) {
