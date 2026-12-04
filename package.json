@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "nats:setup": "node --env-file-if-exists=.env packages/nats-client/src/setup.ts"
+    "nats:setup": "node --env-file-if-exists=.env packages/nats-client/src/setup.ts",
+    "worker": "node --env-file-if-exists=.env apps/chat-worker/src/main.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
