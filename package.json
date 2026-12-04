@@ -6,6 +6,8 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "dev": "node --env-file-if-exists=.env apps/gateway/src/main.ts",
+    "token": "node --env-file-if-exists=.env apps/gateway/src/dev-token.ts",
+    "chat": "node apps/gateway/src/chat-client.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
