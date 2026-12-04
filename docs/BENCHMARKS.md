@@ -13,3 +13,7 @@ The run used Node.js 24.23.0 on Windows with an AMD Ryzen 7 7800X3D. Each config
 | Aho–Corasick | 846,684 | 2.4 µs |
 
 Aho–Corasick's three trials in that configuration ranged from 832,728 to 851,597 messages/s. Across all 16 workloads, the lowest Aho–Corasick median was 247,310 messages/s. These measurements cover the isolated boolean moderation check, including normalization.
+
+## Ownership movement simulation
+
+`pnpm benchmark:hash-ring` added a fifth worker to a ring with 128 virtual points per worker and evaluated 100,000 channel IDs. The channel-to-worker ring moved 19.668% of IDs. Assigning 64 stable logical partitions through the ring moved 17.259% of channel IDs. Modulo with the worker count as divisor moved 80.006%. The [raw artifact](../benchmarks/results/hash-distribution.json) includes the before and after distribution for each strategy. This benchmark models placement and does not send chat traffic.
