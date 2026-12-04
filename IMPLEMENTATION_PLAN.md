@@ -15,7 +15,7 @@
 ## Day 2
 
 - [x] Verify broker-side fencing and concurrent ownership changes on JetStream.
-- [ ] Add worker registration, a versioned assignment plan, and live handoff.
+- [x] Add worker registration, a versioned assignment plan, and live handoff.
 - [ ] Exercise graceful scaling, abrupt worker failure, broker failure, replay, and duplicate suppression.
 - [ ] Run the load-generator workload at increasing client counts and record connection, latency, throughput, memory, and delivery measurements.
 - [ ] Connect the React dashboard, Prometheus, and Grafana to real system data.

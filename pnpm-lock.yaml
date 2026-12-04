@@ -32,9 +32,6 @@ importers:
       '@live-chat/configuration':
         specifier: workspace:*
         version: link:../../packages/configuration
-      '@live-chat/consistent-hashing':
-        specifier: workspace:*
-        version: link:../../packages/consistent-hashing
       '@live-chat/nats-client':
         specifier: workspace:*
         version: link:../../packages/nats-client

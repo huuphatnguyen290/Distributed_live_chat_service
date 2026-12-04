@@ -1,65 +1,70 @@
 import { compileModeration } from '@live-chat/aho-corasick';
 import type { ModerationAction } from '@live-chat/aho-corasick';
-import {
-  decode, encode, isJetStreamError, JetStreamApiCodes, partitionConsumer,
-} from '@live-chat/nats-client';
+import { decode, encode, partitionConsumer } from '@live-chat/nats-client';
 import type { Bus } from '@live-chat/nats-client';
+import { publishOutcome } from '@live-chat/nats-client/ownership';
 import { ingressSchema, MAX_CONTENT_BYTES } from '@live-chat/protocol';
 import pino from 'pino';
 
-export async function startWorker(bus: Bus, partitions: number[], phrases: string[], action: ModerationAction) {
+export function createPartitionProcessor(bus: Bus, phrases: string[], action: ModerationAction) {
   const logger = pino({ name: 'chat-worker' });
   const moderate = compileModeration(phrases, action, MAX_CONTENT_BYTES);
-  let stopping = false;
-  const consumers = await Promise.all(partitions.map((partition) => partitionConsumer(bus, partition)));
-  const subscriptions: Awaited<ReturnType<(typeof consumers)[number]['consume']>>[] = [];
-  try {
-    for (const consumer of consumers) subscriptions.push(await consumer.consume({ max_messages: 1 }));
-  } catch (error) {
-    await Promise.allSettled(subscriptions.map((subscription) => subscription.close()));
-    throw error;
-  }
-
-  const done = Promise.all(subscriptions.map(async (messages, index) => {
-    const partition = partitions[index]!;
-    for await (const message of messages) {
-      if (stopping) break;
-      try {
-        const parsed = ingressSchema.safeParse(decode(message.data));
-        if (!parsed.success) {
-          await bus.js.publish(bus.prefix + '.dead.' + partition, encode({
-            streamSequence: message.seq, reason: 'INVALID_INGRESS',
-          }), { msgID: String(message.seq), expect: { streamName: bus.deadLetters } });
-        } else {
-          const ingress = parsed.data;
-          const decision = moderate(ingress.content);
-          const subject = bus.outcomeSubject(ingress.channelId, ingress.messageId);
-          const outcome = { ...ingress, status: decision.status, content: decision.status === 'blocked' ? '' : decision.content };
-          try {
-            await bus.js.publish(subject, encode(outcome), {
-              msgID: ingress.messageId,
-              expect: { streamName: bus.outcomes, lastSubjectSequence: 0 },
-            });
-          } catch (error) {
-            if (!isJetStreamError(error, JetStreamApiCodes.StreamWrongLastSequence)) throw error;
-          }
+  return async function start(partition: number, fence?: number) {
+    const consumer = await partitionConsumer(bus, partition);
+    const messages = await consumer.consume({ max_messages: 1 });
+    let stopping = false;
+    const done = (async () => {
+      for await (const message of messages) {
+        if (stopping) {
+          message.nak();
+          break;
         }
-        if (!(await message.ackAck())) logger.warn({ partition }, 'Ingress acknowledgment was not confirmed');
-      } catch {
-        const delay = Math.min(5000, 100 * 2 ** Math.min(message.info.deliveryCount - 1, 8));
-        logger.warn({ partition, sequence: message.seq, delay }, 'Retrying ingress processing');
-        message.nak(delay);
+        try {
+          const parsed = ingressSchema.safeParse(decode(message.data));
+          if (!parsed.success || bus.partition(parsed.data.channelId) !== partition) {
+            await bus.js.publish(bus.prefix + '.dead.' + partition, encode({
+              streamSequence: message.seq, reason: 'INVALID_INGRESS',
+            }), { msgID: String(message.seq), expect: { streamName: bus.deadLetters } });
+          } else {
+            const ingress = parsed.data;
+            const decision = moderate(ingress.content);
+            const outcome = { ...ingress, status: decision.status, content: decision.status === 'blocked' ? '' : decision.content };
+            if (await publishOutcome(bus, partition, outcome, fence) === 'fenced') {
+              message.nak();
+              return;
+            }
+          }
+          if (!(await message.ackAck())) logger.warn({ partition }, 'Ingress acknowledgment was not confirmed');
+        } catch {
+          const delay = Math.min(5000, 100 * 2 ** Math.min(message.info.deliveryCount - 1, 8));
+          logger.warn({ partition, sequence: message.seq, delay }, 'Retrying ingress processing');
+          message.nak(delay);
+        }
       }
-    }
-  })).then(() => undefined);
-  void done.catch(() => undefined);
+    })();
+    void done.catch(() => undefined);
+    return {
+      done,
+      async stop() {
+        stopping = true;
+        await messages.close();
+        await done;
+      },
+    };
+  };
+}
 
+export async function startWorker(bus: Bus, partitions: number[], phrases: string[], action: ModerationAction) {
+  const start = createPartitionProcessor(bus, phrases, action);
+  const results = await Promise.allSettled(partitions.map((partition) => start(partition)));
+  const active = results.flatMap((result) => result.status === 'fulfilled' ? [result.value] : []);
+  const failed = results.find((result) => result.status === 'rejected');
+  if (failed) {
+    await Promise.allSettled(active.map((partition) => partition.stop()));
+    throw failed.reason;
+  }
   return {
-    done,
-    async stop() {
-      stopping = true;
-      await Promise.allSettled(subscriptions.map((subscription) => subscription.close()));
-      await done;
-    },
+    done: Promise.all(active.map((partition) => partition.done)).then(() => undefined),
+    stop: async () => { await Promise.all(active.map((partition) => partition.stop())); },
   };
 }
