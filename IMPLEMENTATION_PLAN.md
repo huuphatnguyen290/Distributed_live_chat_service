@@ -3,7 +3,7 @@
 ## Day 1
 
 - [x] Initialize the pnpm workspace, strict TypeScript checks, lint, and GitHub Actions.
-- [ ] Define and test the WebSocket protocol and environment configuration.
+- [x] Define and test the WebSocket protocol.
 - [ ] Build authenticated single-gateway chat with bounded fan-out, channel membership, rate limits, heartbeat, and a basic client.
 - [ ] Implement Aho–Corasick moderation and record an isolated benchmark against includes and regex baselines.
 - [ ] Deploy the four-broker JetStream cluster, add durable ingress and outcomes, and verify cross-gateway fan-out and replay.
