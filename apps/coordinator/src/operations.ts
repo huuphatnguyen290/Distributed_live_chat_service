@@ -5,6 +5,7 @@ import { HashRing } from '@live-chat/consistent-hashing';
 import type { Bus } from '@live-chat/nats-client';
 import type { Control, ControlSettings, Plan } from '@live-chat/nats-client/control';
 import { readOwner } from '@live-chat/nats-client/ownership';
+import type { OutcomeTotals } from '@live-chat/nats-client/outcome-totals';
 import { aggregateChannels, parseTargets, sampleBroker, sampleGateway, sampleWorker } from './observations.ts';
 import type { PartitionRow, Target } from './observations.ts';
 
@@ -52,6 +53,7 @@ function readOpsConfig(env: NodeJS.ProcessEnv) {
 export async function startOperations(
   bus: Bus, control: Control, settings: ControlSettings, moderation: Policy,
   onError: (error: unknown) => void, env: NodeJS.ProcessEnv = process.env,
+  totals: (channelId: string) => OutcomeTotals | undefined = () => undefined,
 ) {
   const config = readOpsConfig(env);
   const abort = new AbortController();
@@ -139,7 +141,11 @@ export async function startOperations(
     return {
       sampledAt,
       gateways: gateways.map(({ row }) => row),
-      channels: aggregateChannels(gateways.flatMap(({ rooms }) => rooms === undefined ? [] : [rooms]), bus.partition, partitions),
+      channels: aggregateChannels(gateways.flatMap(({ rooms }) => rooms === undefined ? [] : [rooms]), bus.partition, partitions)
+        .map((room) => {
+          const count = totals(room.id);
+          return { ...room, accepted: count?.accepted ?? 0, rejected: count?.rejected ?? 0 };
+        }),
       brokers,
       workers,
       partitions,
