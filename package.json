@@ -19,7 +19,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "benchmark:websocket": "node --env-file-if-exists=.env benchmarks/websocket/run.ts"
+    "benchmark:websocket": "node --env-file-if-exists=.env benchmarks/websocket/run.ts",
+    "benchmark:lab": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts load",
+    "benchmark:rebalance": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts rebalance",
+    "benchmark:failure": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts failure",
+    "benchmark:broker-failure": "node --env-file-if-exists=.env benchmarks/websocket/lab.ts broker"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
