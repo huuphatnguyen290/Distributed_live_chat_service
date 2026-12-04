@@ -53,6 +53,9 @@ importers:
       '@live-chat/aho-corasick':
         specifier: workspace:*
         version: link:../../packages/aho-corasick
+      '@live-chat/chat-worker':
+        specifier: workspace:*
+        version: link:../chat-worker
       '@live-chat/configuration':
         specifier: workspace:*
         version: link:../../packages/configuration
