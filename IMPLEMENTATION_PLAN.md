@@ -9,7 +9,7 @@
 - [x] Implement Aho–Corasick moderation and wire it into local chat.
 - [x] Record an isolated moderation benchmark against includes and regex baselines.
 - [ ] Deploy the four-broker JetStream cluster, add durable ingress and outcomes, and verify cross-gateway fan-out and replay.
-- [ ] Implement consistent hashing and measure channel movement against modulo assignment.
+- [x] Implement consistent hashing and measure channel movement against modulo assignment.
 
 ## Day 2
 
