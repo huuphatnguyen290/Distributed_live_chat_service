@@ -48,15 +48,18 @@ export function createGateway(
   const perUser = new Map<string, TokenBucket>();
   const origins = new Set(config.WS_ORIGINS);
   const authenticate = createAuthenticator(config);
+  const counters = { ingress: 0, persisted: 0, deliveries: 0, slow: 0 };
   let closing = false;
 
   function send(connection: Connection, frame: string) {
     if (connection.socket.readyState !== WebSocket.OPEN) return;
     if (connection.socket.bufferedAmount + Buffer.byteLength(frame) > config.MAX_BUFFERED_BYTES) {
+      counters.slow++;
       connection.socket.terminate();
       return;
     }
     connection.socket.send(frame);
+    return true;
   }
 
   function deliver(connection: Connection, channelId: string, event: RoomEvent, frame: string) {
@@ -64,7 +67,7 @@ export function createGateway(
       if (event.message.sequence <= (connection.cursors.get(channelId) ?? 0)) return;
       connection.cursors.set(channelId, event.message.sequence);
     }
-    send(connection, frame);
+    if (send(connection, frame) && event.message.type === 'CHAT_MESSAGE') counters.deliveries++;
   }
 
   const rooms = createRooms<Connection>(config, backend, (channelId, viewers, event) => {
@@ -197,11 +200,13 @@ export function createGateway(
       perUser.set(identity.userId, userLimit);
     }
     if (!takeFrom([connection.sends, userLimit, room.limit])) return error('RATE_LIMITED');
+    counters.ingress++;
     const messageId = requestMessageId(identity.userId, channelId, requestId);
     const stage = await backend.submit({
       messageId, requestId, channelId, userId: identity.userId, username: identity.username,
       content: message.content, timestamp: Date.now(),
     });
+    if (stage === 'persisted') counters.persisted++;
     reply(connection, { type: 'MESSAGE_ACK', requestId, messageId, stage });
   }
 
@@ -277,6 +282,27 @@ export function createGateway(
 
   app.get('/healthz', async () => ({ status: 'ok' }));
   app.get('/channels', async () => rooms.list());
+  if (config.METRICS_ENABLED) {
+    app.get('/metrics', async (_request, response) => {
+      const cpu = process.cpuUsage();
+      let buffered = 0;
+      for (const connection of sockets) buffered += connection.socket.bufferedAmount;
+      const metrics = {
+        chat_websocket_connections: sockets.size,
+        chat_websocket_buffered_bytes: buffered,
+        chat_websocket_slow_disconnects_total: counters.slow,
+        chat_gateway_ingress_total: counters.ingress,
+        chat_gateway_persisted_total: counters.persisted,
+        chat_gateway_deliveries_total: counters.deliveries,
+        process_resident_memory_bytes: process.memoryUsage.rss(),
+        process_cpu_seconds_total: (cpu.user + cpu.system) / 1_000_000,
+      };
+      const body = Object.entries(metrics).map(([name, value]) =>
+        '# TYPE ' + name + (name.endsWith('_total') ? ' counter' : ' gauge') + '\n' + name + ' ' + value,
+      ).join('\n');
+      return response.type('text/plain; version=0.0.4').send(body + '\n');
+    });
+  }
   function disconnectViewers() {
     for (const connection of sockets) connection.socket.terminate();
   }

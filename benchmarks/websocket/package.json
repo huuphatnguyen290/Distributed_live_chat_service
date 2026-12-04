@@ -1,0 +1,13 @@
+{
+  "name": "@live-chat/websocket-benchmark",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@live-chat/nats-client": "workspace:*",
+    "@live-chat/protocol": "workspace:*",
+    "jose": "^6.2.0",
+    "ws": "^8.20.0",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": { "@types/ws": "^8.18.0" }
+}

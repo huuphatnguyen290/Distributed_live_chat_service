@@ -16,6 +16,7 @@ const busConfigSchema = z.object({
   NATS_NAMESPACE: z.string().regex(/^[a-zA-Z0-9_-]{1,32}$/).default('chat'),
   NATS_REPLICAS: z.coerce.number().int().min(1).max(5).default(3),
   CHAT_PARTITIONS: z.coerce.number().int().min(1).max(256).default(64),
+  CHAT_ACK_WAIT_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
   NATS_TIMEOUT_MS: z.coerce.number().int().min(100).max(10000).default(2000),
 });
 
@@ -68,7 +69,7 @@ export async function connectBus(config: BusConfig) {
     const js = jetstream(connection, { timeout: config.NATS_TIMEOUT_MS });
     const prefix = config.NATS_NAMESPACE;
     return {
-      connection, manager, js, prefix, partitions: config.CHAT_PARTITIONS,
+      connection, manager, js, prefix, partitions: config.CHAT_PARTITIONS, ackWaitMs: config.CHAT_ACK_WAIT_MS,
       ingress: prefix + '_INGRESS', outcomes: prefix + '_OUTCOMES', deadLetters: prefix + '_DEAD',
       partition: (channelId: string) => partitionFor(channelId, config.CHAT_PARTITIONS),
       ingressSubject: (partition: number) => prefix + '.ingress.' + partition,
@@ -127,7 +128,7 @@ export async function partitionConsumer(bus: Bus, partition: number) {
     filter_subject: bus.ingressSubject(partition),
     deliver_policy: DeliverPolicy.All,
     ack_policy: AckPolicy.Explicit,
-    ack_wait: nanos(30000),
+    ack_wait: nanos(bus.ackWaitMs),
     max_ack_pending: 1,
     max_deliver: -1,
   });
