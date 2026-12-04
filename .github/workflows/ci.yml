@@ -17,6 +17,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm build:dashboard
       - name: Start NATS and test distributed chat
         run: |
           export NATS_PASSWORD="$(openssl rand -hex 24)"
