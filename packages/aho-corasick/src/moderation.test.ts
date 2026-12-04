@@ -31,3 +31,9 @@ it('finds phrases at the end of a large dictionary', () => {
   expect(matcher.containsBannedPhrase('Clean test')).toBe(false);
   expect(matcher.containsBannedPhrase('phrase-49999')).toBe(true);
 });
+
+it('coalesces adjacent replacements and blocks replacements that exceed the output byte budget', () => {
+  const moderate = compileModeration(['x'], 'replace', 1024);
+  expect(moderate('x'.repeat(1024))).toEqual({ status: 'accepted', content: '[removed]' });
+  expect(moderate('x '.repeat(512))).toEqual({ status: 'blocked' });
+});
