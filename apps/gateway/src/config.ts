@@ -23,6 +23,16 @@ const configSchema = z.object({
   SEND_BURST: positiveInt.default(10),
   CHANNEL_SEND_RATE: positiveInt.default(300),
   CHANNEL_SEND_BURST: positiveInt.default(600),
+  MODERATION_ACTION: z.enum(['block', 'replace', 'flag']).default('block'),
+  MODERATION_PHRASES: z.string().default('["spam link","fake giveaway","buy followers","scam offer","blocked phrase"]')
+    .transform((text, ctx): unknown => {
+      try {
+        return JSON.parse(text);
+      } catch {
+        ctx.addIssue({ code: 'custom', message: 'Expected a JSON array' });
+        return z.NEVER;
+      }
+    }).pipe(z.array(z.string().trim().min(1).max(1024)).max(50000)),
 });
 
 export type GatewayConfig = z.infer<typeof configSchema>;
