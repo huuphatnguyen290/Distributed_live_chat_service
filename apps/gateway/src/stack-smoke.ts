@@ -43,8 +43,8 @@ function receive(socket: WebSocket, type: ServerMessage['type']) {
   });
 }
 
-async function join(username: string) {
-  const token = await new SignJWT({ username, channels: [channelId] }).setProtectedHeader({ alg: 'HS256' })
+async function join(username: string, room = channelId) {
+  const token = await new SignJWT({ username, channels: [room] }).setProtectedHeader({ alg: 'HS256' })
     .setIssuer(config.JWT_ISSUER).setAudience(config.JWT_AUDIENCE).setSubject('smoke-' + crypto.randomUUID())
     .setExpirationTime('3m').sign(new TextEncoder().encode(config.JWT_SECRET));
   const socket = new WebSocket(endpoint, { origin: edge.origin, handshakeTimeout: 8000 });
@@ -54,7 +54,7 @@ async function join(username: string) {
   socket.send(JSON.stringify({ type: 'AUTHENTICATE', requestId: 'auth', token }));
   await response;
   response = receive(socket, 'CHANNEL_JOINED');
-  socket.send(JSON.stringify({ type: 'JOIN_CHANNEL', requestId: 'join', channelId }));
+  socket.send(JSON.stringify({ type: 'JOIN_CHANNEL', requestId: 'join', channelId: room }));
   await response;
   return socket;
 }
@@ -96,6 +96,34 @@ try {
     await until(() => fetch(new URL('/api/dashboards/uid/live-chat', grafana), {
       headers: { authorization }, signal: AbortSignal.timeout(3000),
     }), (response) => response.ok, 'the provisioned Grafana dashboard');
+  }
+  if (process.env.CHANNEL_ADMIN_TOKEN) {
+    const room = 'smoke-' + crypto.randomUUID();
+    const root = new URL('/api/channels', edge);
+    const authorization = 'Bearer ' + process.env.CHANNEL_ADMIN_TOKEN;
+    const created = await fetch(root, {
+      method: 'POST',
+      headers: { authorization, 'content-type': 'application/json' },
+      body: JSON.stringify({ id: room, name: 'Moderated room', moderation: { action: 'block', phrases: ['compose blocked phrase'] } }),
+    });
+    assert.equal(created.status, 201);
+    try {
+      await until(async () => {
+        const response = await fetch(new URL('/api/overview', edge), { signal: AbortSignal.timeout(2000) });
+        return response.json() as Promise<{ channels: Array<{ id: string }> }>;
+      }, (snapshot) => snapshot.channels.some(({ id }) => id === room), 'the new channel in operations');
+      const client = await join('Moderation smoke', room);
+      const rejection = receive(client, 'MESSAGE_REJECTED');
+      client.send(JSON.stringify({
+        type: 'SEND_MESSAGE', requestId: crypto.randomUUID(), channelId: room, content: 'A compose blocked phrase',
+      }));
+      assert.equal((await rejection).type, 'MESSAGE_REJECTED');
+    } finally {
+      const removed = await fetch(new URL('/api/channels/' + room, edge), {
+        method: 'DELETE', headers: { authorization, 'if-match': created.headers.get('etag')! },
+      });
+      assert.equal(removed.status, 204);
+    }
   }
   console.log('Verified dashboard HTML, cross-gateway WebSocket delivery, live operations, and monitoring.');
 } finally {

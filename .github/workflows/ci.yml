@@ -46,6 +46,7 @@ jobs:
           export NATS_PASSWORD="$(openssl rand -hex 24)"
           export NATS_ROUTE_PASSWORD="$(openssl rand -hex 24)"
           export GRAFANA_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          export CHANNEL_ADMIN_TOKEN="$(openssl rand -hex 32)"
           trap 'pnpm stack:down' EXIT
           pnpm stack:up
           pnpm stack:smoke
