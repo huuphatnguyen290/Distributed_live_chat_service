@@ -14,6 +14,7 @@ const explanations: Record<string, string> = {
   AUTH_REQUIRED: 'This session has expired. Connect with a fresh token.',
   UNKNOWN_CHANNEL: 'This channel is unavailable.',
   CHANNEL_FORBIDDEN: 'This token does not grant access to the selected channel.',
+  CHANNEL_REMOVED: 'The current channel was removed. Select another channel to continue.',
   RATE_LIMITED: 'The message rate limit was reached. Wait briefly and try again.',
   BACKEND_UNAVAILABLE: 'The gateway could not reach the chat backend.',
 };
@@ -101,7 +102,12 @@ export class ChatSession {
       this.hooks.status('connected');
       if (message.type === 'SESSION_RESUMED') this.hooks.notice('Reconnected to the room. Available messages were replayed.');
     } else if (message.type === 'ERROR') {
-      if (message.requestId === this.authRequest) {
+      if (message.code === 'CHANNEL_REMOVED') {
+        this.ready = false;
+        this.subscription = undefined;
+        this.hooks.notice(explain(message.code));
+        this.hooks.status('connecting-room');
+      } else if (message.requestId === this.authRequest) {
         this.hooks.notice(explain(message.code));
         this.hooks.status('disconnected');
         this.stop();

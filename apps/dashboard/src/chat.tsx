@@ -32,7 +32,8 @@ export default function Chat({ channels }: { channels: Channel[] | undefined }) 
   const scroll = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const available = channels?.length ? channels : fallback;
-  const room = available.find(({ id }) => id === roomChoice) ?? available[0];
+  const room = available.find(({ id }) => id === roomChoice) ??
+    available.find(({ id }) => id === 'general') ?? available[0];
   const chat = room ? messages.get(room.id) ?? [] : [];
   const latest = receipts.findLast((receipt) => receipt.channelId === room?.id);
 
