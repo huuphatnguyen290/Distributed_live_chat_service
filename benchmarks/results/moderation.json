@@ -1,0 +1,836 @@
+{
+  "recordedAt": "2026-12-04T11:28:58.986Z",
+  "environment": {
+    "node": "24.23.0",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+    "logicalCpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "workload": {
+    "sampleCount": 512,
+    "repetitions": 3,
+    "targetTrialMs": 60,
+    "matchFraction": 0.1875,
+    "lengthUnits": "UTF-16 code units"
+  },
+  "results": [
+    {
+      "name": "includes",
+      "size": 100,
+      "length": 50,
+      "constructionMs": 0.008099999999998886,
+      "heapDeltaBytes": 117736,
+      "messagesPerSecond": 562794.9691689627,
+      "charactersPerSecond": 28139748.458448134,
+      "runs": [
+        562794.9691689627,
+        547641.7625149012,
+        565010.7683818949
+      ],
+      "averageLatencyUs": 1.917968749998944,
+      "p95LatencyUs": 2.4999999999977263,
+      "p99LatencyUs": 3.80000000001246
+    },
+    {
+      "name": "regex",
+      "size": 100,
+      "length": 50,
+      "constructionMs": 0.04090000000002192,
+      "heapDeltaBytes": 12024,
+      "messagesPerSecond": 3712046.763089102,
+      "charactersPerSecond": 185602338.15445513,
+      "runs": [
+        3712046.763089102,
+        3652994.5067961337,
+        3725107.3577350136
+      ],
+      "averageLatencyUs": 0.4447265624993868,
+      "p95LatencyUs": 0.49999999998817657,
+      "p99LatencyUs": 0.6000000000199179
+    },
+    {
+      "name": "aho-corasick",
+      "size": 100,
+      "length": 50,
+      "constructionMs": 0.2682999999999538,
+      "heapDeltaBytes": 54008,
+      "messagesPerSecond": 1808715.403992881,
+      "charactersPerSecond": 90435770.19964406,
+      "runs": [
+        1890746.441735578,
+        1808715.403992881,
+        1790950.118260112
+      ],
+      "averageLatencyUs": 0.5689453125006239,
+      "p95LatencyUs": 0.6000000000767614,
+      "p99LatencyUs": 0.7000000000516593
+    },
+    {
+      "name": "includes",
+      "size": 100,
+      "length": 128,
+      "constructionMs": 0.0013000000000147338,
+      "heapDeltaBytes": -9472,
+      "messagesPerSecond": 500664.61371192604,
+      "charactersPerSecond": 64085070.55512653,
+      "runs": [
+        498682.63789380534,
+        500664.61371192604,
+        501050.76688566606
+      ],
+      "averageLatencyUs": 2.0427734374992568,
+      "p95LatencyUs": 2.399999999965985,
+      "p99LatencyUs": 2.5000000000545697
+    },
+    {
+      "name": "regex",
+      "size": 100,
+      "length": 128,
+      "constructionMs": 0.020400000000108776,
+      "heapDeltaBytes": 5288,
+      "messagesPerSecond": 2279100.8235032316,
+      "charactersPerSecond": 291724905.40841365,
+      "runs": [
+        2291604.7457366395,
+        2262346.7497924506,
+        2279100.8235032316
+      ],
+      "averageLatencyUs": 0.4738281250005194,
+      "p95LatencyUs": 0.6000000000767614,
+      "p99LatencyUs": 0.6999999998242856
+    },
+    {
+      "name": "aho-corasick",
+      "size": 100,
+      "length": 128,
+      "constructionMs": 0.14240000000017972,
+      "heapDeltaBytes": 37896,
+      "messagesPerSecond": 885996.7892211033,
+      "charactersPerSecond": 113407589.02030122,
+      "runs": [
+        886753.4008618545,
+        885996.7892211033,
+        883120.4317234812
+      ],
+      "averageLatencyUs": 1.1849609374974257,
+      "p95LatencyUs": 1.299999999901047,
+      "p99LatencyUs": 1.3000000001284207
+    },
+    {
+      "name": "includes",
+      "size": 100,
+      "length": 250,
+      "constructionMs": 0.0005999999998493877,
+      "heapDeltaBytes": -9112,
+      "messagesPerSecond": 420822.84015964944,
+      "charactersPerSecond": 105205710.03991236,
+      "runs": [
+        421074.10081764,
+        414732.0604083154,
+        420822.84015964944
+      ],
+      "averageLatencyUs": 2.4582031249997804,
+      "p95LatencyUs": 2.800000000206637,
+      "p99LatencyUs": 2.9999999999290594
+    },
+    {
+      "name": "regex",
+      "size": 100,
+      "length": 250,
+      "constructionMs": 0.030799999999999272,
+      "heapDeltaBytes": 5136,
+      "messagesPerSecond": 1608779.7582476996,
+      "charactersPerSecond": 402194939.5619249,
+      "runs": [
+        1575430.6528940273,
+        1611418.905969501,
+        1608779.7582476996
+      ],
+      "averageLatencyUs": 0.7287109375018197,
+      "p95LatencyUs": 0.9000000000014552,
+      "p99LatencyUs": 0.9999999999763531
+    },
+    {
+      "name": "aho-corasick",
+      "size": 100,
+      "length": 250,
+      "constructionMs": 0.12590000000000146,
+      "heapDeltaBytes": 36832,
+      "messagesPerSecond": 482890.9921239021,
+      "charactersPerSecond": 120722748.03097552,
+      "runs": [
+        484676.16842762684,
+        459897.6324348843,
+        482890.9921239021
+      ],
+      "averageLatencyUs": 2.1597656250165187,
+      "p95LatencyUs": 2.300000000104774,
+      "p99LatencyUs": 3.7999999999556167
+    },
+    {
+      "name": "includes",
+      "size": 100,
+      "length": 500,
+      "constructionMs": 0.0007000000000516593,
+      "heapDeltaBytes": 1104,
+      "messagesPerSecond": 287387.9942032534,
+      "charactersPerSecond": 143693997.1016267,
+      "runs": [
+        281661.0265557534,
+        287387.9942032534,
+        288533.45902025705
+      ],
+      "averageLatencyUs": 3.6447265625003666,
+      "p95LatencyUs": 4.399999999805004,
+      "p99LatencyUs": 6.1000000000603904
+    },
+    {
+      "name": "regex",
+      "size": 100,
+      "length": 500,
+      "constructionMs": 0.020600000000285945,
+      "heapDeltaBytes": -12040,
+      "messagesPerSecond": 985752.7916827082,
+      "charactersPerSecond": 492876395.8413541,
+      "runs": [
+        1001234.6395101217,
+        985752.7916827082,
+        965545.2367596331
+      ],
+      "averageLatencyUs": 1.1484374999994884,
+      "p95LatencyUs": 1.4000000001033186,
+      "p99LatencyUs": 1.8999999997504347
+    },
+    {
+      "name": "aho-corasick",
+      "size": 100,
+      "length": 500,
+      "constructionMs": 0.15359999999964202,
+      "heapDeltaBytes": 32760,
+      "messagesPerSecond": 253077.37807881972,
+      "charactersPerSecond": 126538689.03940986,
+      "runs": [
+        253077.37807881972,
+        252351.41906600283,
+        255762.1412086775
+      ],
+      "averageLatencyUs": 3.994335937504978,
+      "p95LatencyUs": 4.200000000309956,
+      "p99LatencyUs": 6.80000000011205
+    },
+    {
+      "name": "includes",
+      "size": 1000,
+      "length": 50,
+      "constructionMs": 0.0009000000000014552,
+      "heapDeltaBytes": -1000,
+      "messagesPerSecond": 68270.91463468823,
+      "charactersPerSecond": 3413545.731734412,
+      "runs": [
+        68251.60075775853,
+        68518.71402507318,
+        68270.91463468823
+      ],
+      "averageLatencyUs": 14.54394531250891,
+      "p95LatencyUs": 20.599999999831198,
+      "p99LatencyUs": 25.00000000009095
+    },
+    {
+      "name": "regex",
+      "size": 1000,
+      "length": 50,
+      "constructionMs": 0.09259999999994761,
+      "heapDeltaBytes": 16296,
+      "messagesPerSecond": 3584983.0695761056,
+      "charactersPerSecond": 179249153.47880527,
+      "runs": [
+        3584983.0695761056,
+        3586120.854286502,
+        3536064.229291669
+      ],
+      "averageLatencyUs": 0.31699218750613767,
+      "p95LatencyUs": 0.40000000035433914,
+      "p99LatencyUs": 0.5000000001018634
+    },
+    {
+      "name": "aho-corasick",
+      "size": 1000,
+      "length": 50,
+      "constructionMs": 0.9574999999999818,
+      "heapDeltaBytes": 316416,
+      "messagesPerSecond": 1874391.6798524382,
+      "charactersPerSecond": 93719583.99262191,
+      "runs": [
+        1829180.73671518,
+        1885936.4070233863,
+        1874391.6798524382
+      ],
+      "averageLatencyUs": 0.581445312492157,
+      "p95LatencyUs": 0.7000000000516593,
+      "p99LatencyUs": 0.7000000000516593
+    },
+    {
+      "name": "includes",
+      "size": 1000,
+      "length": 128,
+      "constructionMs": 0.0007999999997991836,
+      "heapDeltaBytes": -9408,
+      "messagesPerSecond": 64406.465176323494,
+      "charactersPerSecond": 8244027.542569407,
+      "runs": [
+        64164.622359240595,
+        64442.53899827718,
+        64406.465176323494
+      ],
+      "averageLatencyUs": 15.200781249991913,
+      "p95LatencyUs": 18.700000000080763,
+      "p99LatencyUs": 22.800000000188447
+    },
+    {
+      "name": "regex",
+      "size": 1000,
+      "length": 128,
+      "constructionMs": 0.10289999999986321,
+      "heapDeltaBytes": 20440,
+      "messagesPerSecond": 2260138.741121751,
+      "charactersPerSecond": 289297758.8635841,
+      "runs": [
+        2261866.550701822,
+        2260138.741121751,
+        2253854.381252736
+      ],
+      "averageLatencyUs": 0.47851562499534595,
+      "p95LatencyUs": 0.5999999998493877,
+      "p99LatencyUs": 0.7000000000516593
+    },
+    {
+      "name": "aho-corasick",
+      "size": 1000,
+      "length": 128,
+      "constructionMs": 1.2036000000002787,
+      "heapDeltaBytes": 290760,
+      "messagesPerSecond": 862529.2895466425,
+      "charactersPerSecond": 110403749.06197023,
+      "runs": [
+        853196.8792869863,
+        862529.2895466425,
+        862739.2242699828
+      ],
+      "averageLatencyUs": 1.3117187500046867,
+      "p95LatencyUs": 1.299999999901047,
+      "p99LatencyUs": 1.6999999998006388
+    },
+    {
+      "name": "includes",
+      "size": 1000,
+      "length": 250,
+      "constructionMs": 0.001299999999901047,
+      "heapDeltaBytes": -31040,
+      "messagesPerSecond": 58901.9325553155,
+      "charactersPerSecond": 14725483.138828875,
+      "runs": [
+        57499.57083886169,
+        59139.08410323612,
+        58901.9325553155
+      ],
+      "averageLatencyUs": 17.35351562499865,
+      "p95LatencyUs": 20.50000000053842,
+      "p99LatencyUs": 24.400000000241562
+    },
+    {
+      "name": "regex",
+      "size": 1000,
+      "length": 250,
+      "constructionMs": 0.10629999999946449,
+      "heapDeltaBytes": 20440,
+      "messagesPerSecond": 1599817.2251826166,
+      "charactersPerSecond": 399954306.2956542,
+      "runs": [
+        1603396.981844936,
+        1597450.3061310132,
+        1599817.2251826166
+      ],
+      "averageLatencyUs": 0.6738281249951683,
+      "p95LatencyUs": 0.8000000007086783,
+      "p99LatencyUs": 0.9000000000014552
+    },
+    {
+      "name": "aho-corasick",
+      "size": 1000,
+      "length": 250,
+      "constructionMs": 0.9414000000006126,
+      "heapDeltaBytes": 316496,
+      "messagesPerSecond": 487386.14463264,
+      "charactersPerSecond": 121846536.15816,
+      "runs": [
+        484056.3604547975,
+        487386.14463264,
+        488244.7514191132
+      ],
+      "averageLatencyUs": 2.0953124999874007,
+      "p95LatencyUs": 2.299999999195279,
+      "p99LatencyUs": 2.300000000104774
+    },
+    {
+      "name": "includes",
+      "size": 1000,
+      "length": 500,
+      "constructionMs": 0.0009999999992942321,
+      "heapDeltaBytes": -322832,
+      "messagesPerSecond": 39965.592123031834,
+      "charactersPerSecond": 19982796.061515916,
+      "runs": [
+        40816.32653061208,
+        39965.592123031834,
+        39955.73653561932
+      ],
+      "averageLatencyUs": 24.685351562471425,
+      "p95LatencyUs": 31.900000000860018,
+      "p99LatencyUs": 35.499999999956344
+    },
+    {
+      "name": "regex",
+      "size": 1000,
+      "length": 500,
+      "constructionMs": 0.10200000000077125,
+      "heapDeltaBytes": 20360,
+      "messagesPerSecond": 1004162.9786530213,
+      "charactersPerSecond": 502081489.3265106,
+      "runs": [
+        992335.020932073,
+        1006373.5854280966,
+        1004162.9786530213
+      ],
+      "averageLatencyUs": 1.073437499993446,
+      "p95LatencyUs": 1.299999999901047,
+      "p99LatencyUs": 1.4000000001033186
+    },
+    {
+      "name": "aho-corasick",
+      "size": 1000,
+      "length": 500,
+      "constructionMs": 0.8024000000004889,
+      "heapDeltaBytes": 316568,
+      "messagesPerSecond": 257382.5733900634,
+      "charactersPerSecond": 128691286.6950317,
+      "runs": [
+        256288.75199391448,
+        257434.3383216842,
+        257382.5733900634
+      ],
+      "averageLatencyUs": 3.9357421875045873,
+      "p95LatencyUs": 4.100000000107684,
+      "p99LatencyUs": 4.200000000309956
+    },
+    {
+      "name": "includes",
+      "size": 10000,
+      "length": 50,
+      "constructionMs": 0.0030999999999039574,
+      "heapDeltaBytes": -9224,
+      "messagesPerSecond": 7037.462115224716,
+      "charactersPerSecond": 351873.1057612358,
+      "runs": [
+        7037.462115224716,
+        7023.512304864317,
+        7072.380007818302
+      ],
+      "averageLatencyUs": 143.16777343749203,
+      "p95LatencyUs": 205.39999999982683,
+      "p99LatencyUs": 212.40000000034343
+    },
+    {
+      "name": "regex",
+      "size": 10000,
+      "length": 50,
+      "constructionMs": 1.2002000000002226,
+      "heapDeltaBytes": 169360,
+      "messagesPerSecond": 3523459.8035473004,
+      "charactersPerSecond": 176172990.177365,
+      "runs": [
+        3511208.2636835086,
+        3523459.8035473004,
+        3545322.7446822175
+      ],
+      "averageLatencyUs": 0.35781249998656506,
+      "p95LatencyUs": 0.5000000001018634,
+      "p99LatencyUs": 0.5999999993946403
+    },
+    {
+      "name": "aho-corasick",
+      "size": 10000,
+      "length": 50,
+      "constructionMs": 5.910900000000765,
+      "heapDeltaBytes": 3118416,
+      "messagesPerSecond": 1862824.6822897408,
+      "charactersPerSecond": 93141234.11448704,
+      "runs": [
+        1836849.0079113052,
+        1862824.6822897408,
+        1867439.7199115723
+      ],
+      "averageLatencyUs": 0.6091796875065114,
+      "p95LatencyUs": 0.7000000005064066,
+      "p99LatencyUs": 0.7999999997991836
+    },
+    {
+      "name": "includes",
+      "size": 10000,
+      "length": 128,
+      "constructionMs": 0.0018000000000029104,
+      "heapDeltaBytes": -9288,
+      "messagesPerSecond": 6700.483167653403,
+      "charactersPerSecond": 857661.8454596356,
+      "runs": [
+        6724.931896929963,
+        6700.483167653403,
+        6676.046163816151
+      ],
+      "averageLatencyUs": 151.74355468751168,
+      "p95LatencyUs": 181.5999999998894,
+      "p99LatencyUs": 194.4999999996071
+    },
+    {
+      "name": "regex",
+      "size": 10000,
+      "length": 128,
+      "constructionMs": 1.1748999999999796,
+      "heapDeltaBytes": 173424,
+      "messagesPerSecond": 2231236.8391038463,
+      "charactersPerSecond": 285598315.40529233,
+      "runs": [
+        2231236.8391038463,
+        2236563.2497329284,
+        2223334.2210476412
+      ],
+      "averageLatencyUs": 0.5148437500004377,
+      "p95LatencyUs": 0.699999999596912,
+      "p99LatencyUs": 0.7000000005064066
+    },
+    {
+      "name": "aho-corasick",
+      "size": 10000,
+      "length": 128,
+      "constructionMs": 4.971499999999651,
+      "heapDeltaBytes": 2916208,
+      "messagesPerSecond": 863130.9984414616,
+      "charactersPerSecond": 110480767.80050708,
+      "runs": [
+        861698.2835004445,
+        863130.9984414616,
+        866069.6517412909
+      ],
+      "averageLatencyUs": 1.219726562514012,
+      "p95LatencyUs": 1.3000000008105417,
+      "p99LatencyUs": 1.4000000001033186
+    },
+    {
+      "name": "includes",
+      "size": 10000,
+      "length": 250,
+      "constructionMs": 0.0014000000001033186,
+      "heapDeltaBytes": -31880,
+      "messagesPerSecond": 6133.536187264493,
+      "charactersPerSecond": 1533384.0468161232,
+      "runs": [
+        6136.07219472443,
+        6127.069681057273,
+        6133.536187264493
+      ],
+      "averageLatencyUs": 164.06210937501532,
+      "p95LatencyUs": 198.1999999998152,
+      "p99LatencyUs": 209.6000000001368
+    },
+    {
+      "name": "regex",
+      "size": 10000,
+      "length": 250,
+      "constructionMs": 1.1838999999999942,
+      "heapDeltaBytes": 173392,
+      "messagesPerSecond": 1552580.8775486192,
+      "charactersPerSecond": 388145219.3871548,
+      "runs": [
+        1552580.8775486192,
+        1560034.8799235052,
+        1525841.7716308408
+      ],
+      "averageLatencyUs": 0.7070312499770637,
+      "p95LatencyUs": 0.8999999990919605,
+      "p99LatencyUs": 1.0000000002037268
+    },
+    {
+      "name": "aho-corasick",
+      "size": 10000,
+      "length": 250,
+      "constructionMs": 4.828400000000329,
+      "heapDeltaBytes": 3118344,
+      "messagesPerSecond": 471479.25323270337,
+      "charactersPerSecond": 117869813.30817585,
+      "runs": [
+        471479.25323270337,
+        472731.7493536857,
+        465574.09478350903
+      ],
+      "averageLatencyUs": 2.1564453124653937,
+      "p95LatencyUs": 2.300000000104774,
+      "p99LatencyUs": 2.3999999993975507
+    },
+    {
+      "name": "includes",
+      "size": 10000,
+      "length": 500,
+      "constructionMs": 0.0017000000007101335,
+      "heapDeltaBytes": 1008,
+      "messagesPerSecond": 4238.294814793918,
+      "charactersPerSecond": 2119147.4073969587,
+      "runs": [
+        4161.498659704811,
+        4238.294814793918,
+        4242.839586687767
+      ],
+      "averageLatencyUs": 237.1562500000728,
+      "p95LatencyUs": 315.4000000013184,
+      "p99LatencyUs": 323.0999999996129
+    },
+    {
+      "name": "regex",
+      "size": 10000,
+      "length": 500,
+      "constructionMs": 1.2319000000006781,
+      "heapDeltaBytes": 163968,
+      "messagesPerSecond": 924022.4237863525,
+      "charactersPerSecond": 462011211.89317626,
+      "runs": [
+        931657.7444537232,
+        901904.6570516331,
+        924022.4237863525
+      ],
+      "averageLatencyUs": 1.1218750000487887,
+      "p95LatencyUs": 1.4000000010128133,
+      "p99LatencyUs": 1.5000000003055902
+    },
+    {
+      "name": "aho-corasick",
+      "size": 10000,
+      "length": 500,
+      "constructionMs": 5.89929999999913,
+      "heapDeltaBytes": 3140336,
+      "messagesPerSecond": 247309.6250547579,
+      "charactersPerSecond": 123654812.52737895,
+      "runs": [
+        246706.80969281655,
+        248291.40796010842,
+        247309.6250547579
+      ],
+      "averageLatencyUs": 3.9755859374928093,
+      "p95LatencyUs": 4.199999999400461,
+      "p99LatencyUs": 4.800000000614091
+    },
+    {
+      "name": "includes",
+      "size": 50000,
+      "length": 50,
+      "constructionMs": 0.0015999999995983671,
+      "heapDeltaBytes": -31840,
+      "messagesPerSecond": 1398.7828949615155,
+      "charactersPerSecond": 69939.14474807578,
+      "runs": [
+        1387.373331053561,
+        1405.4358525588034,
+        1398.7828949615155
+      ],
+      "averageLatencyUs": 711.8123046874946,
+      "p95LatencyUs": 1023.8000000008469,
+      "p99LatencyUs": 1062.5
+    },
+    {
+      "name": "regex",
+      "size": 50000,
+      "length": 50,
+      "constructionMs": 6.246500000001106,
+      "heapDeltaBytes": 849248,
+      "messagesPerSecond": 3449390.24069317,
+      "charactersPerSecond": 172469512.0346585,
+      "runs": [
+        3388493.2073472887,
+        3457597.7883529537,
+        3449390.24069317
+      ],
+      "averageLatencyUs": 0.3591796875177522,
+      "p95LatencyUs": 0.5000000001018634,
+      "p99LatencyUs": 0.5999999993946403
+    },
+    {
+      "name": "aho-corasick",
+      "size": 50000,
+      "length": 50,
+      "constructionMs": 20.865999999999985,
+      "heapDeltaBytes": 15571000,
+      "messagesPerSecond": 1794193.246572122,
+      "charactersPerSecond": 89709662.3286061,
+      "runs": [
+        1807686.3541733797,
+        1794193.246572122,
+        1761925.7501271467
+      ],
+      "averageLatencyUs": 0.6439453124542638,
+      "p95LatencyUs": 0.9000000009109499,
+      "p99LatencyUs": 1.0000000002037268
+    },
+    {
+      "name": "includes",
+      "size": 50000,
+      "length": 128,
+      "constructionMs": 0.001399999999193824,
+      "heapDeltaBytes": -9288,
+      "messagesPerSecond": 1340.0271878953672,
+      "charactersPerSecond": 171523.480050607,
+      "runs": [
+        1320.5593290939594,
+        1340.0271878953672,
+        1340.5131075738177
+      ],
+      "averageLatencyUs": 775.2164062500053,
+      "p95LatencyUs": 987.0000000009895,
+      "p99LatencyUs": 1075.1999999993131
+    },
+    {
+      "name": "regex",
+      "size": 50000,
+      "length": 128,
+      "constructionMs": 6.345400000000154,
+      "heapDeltaBytes": 853312,
+      "messagesPerSecond": 2150980.764806499,
+      "charactersPerSecond": 275325537.89523184,
+      "runs": [
+        2150980.764806499,
+        2148577.290265418,
+        2164185.8639533836
+      ],
+      "averageLatencyUs": 0.5404296874971237,
+      "p95LatencyUs": 0.7000000005064066,
+      "p99LatencyUs": 0.800000001618173
+    },
+    {
+      "name": "aho-corasick",
+      "size": 50000,
+      "length": 128,
+      "constructionMs": 26.32709999999861,
+      "heapDeltaBytes": 14494544,
+      "messagesPerSecond": 846683.8716143407,
+      "charactersPerSecond": 108375535.56663561,
+      "runs": [
+        846683.8716143407,
+        832728.2166197554,
+        851597.1647029383
+      ],
+      "averageLatencyUs": 1.2480468749913598,
+      "p95LatencyUs": 1.399999999193824,
+      "p99LatencyUs": 2.3999999993975507
+    },
+    {
+      "name": "includes",
+      "size": 50000,
+      "length": 250,
+      "constructionMs": 0.001299999999901047,
+      "heapDeltaBytes": -31216,
+      "messagesPerSecond": 1228.1367079267825,
+      "charactersPerSecond": 307034.17698169564,
+      "runs": [
+        1192.642791604076,
+        1228.6698592885127,
+        1228.1367079267825
+      ],
+      "averageLatencyUs": 816.4160156249668,
+      "p95LatencyUs": 982.7000000004773,
+      "p99LatencyUs": 1012.9999999990105
+    },
+    {
+      "name": "regex",
+      "size": 50000,
+      "length": 250,
+      "constructionMs": 6.126899999999296,
+      "heapDeltaBytes": 853392,
+      "messagesPerSecond": 1553731.423359574,
+      "charactersPerSecond": 388432855.8398935,
+      "runs": [
+        1546982.7226441228,
+        1553731.423359574,
+        1555217.6787865672
+      ],
+      "averageLatencyUs": 0.7193359375676778,
+      "p95LatencyUs": 0.8999999990919605,
+      "p99LatencyUs": 1.0000000002037268
+    },
+    {
+      "name": "aho-corasick",
+      "size": 50000,
+      "length": 250,
+      "constructionMs": 23.7487000000001,
+      "heapDeltaBytes": 15570960,
+      "messagesPerSecond": 489828.8016112646,
+      "charactersPerSecond": 122457200.40281615,
+      "runs": [
+        490592.10957632406,
+        489828.8016112646,
+        487260.0139245659
+      ],
+      "averageLatencyUs": 2.1070312500270916,
+      "p95LatencyUs": 2.299999996466795,
+      "p99LatencyUs": 2.300000000104774
+    },
+    {
+      "name": "includes",
+      "size": 50000,
+      "length": 500,
+      "constructionMs": 0.0015000000021245796,
+      "heapDeltaBytes": 1056,
+      "messagesPerSecond": 824.775216535712,
+      "charactersPerSecond": 412387.608267856,
+      "runs": [
+        817.2405839758623,
+        828.9312550472547,
+        824.775216535712
+      ],
+      "averageLatencyUs": 1188.2025390624665,
+      "p95LatencyUs": 1577.499999999418,
+      "p99LatencyUs": 1640.800000001036
+    },
+    {
+      "name": "regex",
+      "size": 50000,
+      "length": 500,
+      "constructionMs": 6.149799999999232,
+      "heapDeltaBytes": 843968,
+      "messagesPerSecond": 947454.1630386894,
+      "charactersPerSecond": 473727081.5193447,
+      "runs": [
+        949424.4081412104,
+        947454.1630386894,
+        940949.4492367482
+      ],
+      "averageLatencyUs": 1.1306640625150521,
+      "p95LatencyUs": 1.4000000010128133,
+      "p99LatencyUs": 1.5000000021245796
+    },
+    {
+      "name": "aho-corasick",
+      "size": 50000,
+      "length": 500,
+      "constructionMs": 26.73149999999805,
+      "heapDeltaBytes": 15596000,
+      "messagesPerSecond": 249455.12893387527,
+      "charactersPerSecond": 124727564.46693763,
+      "runs": [
+        252233.73002123492,
+        249455.12893387527,
+        244964.74644713313
+      ],
+      "averageLatencyUs": 4.17929687499452,
+      "p95LatencyUs": 6.699999998090789,
+      "p99LatencyUs": 7.2000000000116415
+    }
+  ]
+}

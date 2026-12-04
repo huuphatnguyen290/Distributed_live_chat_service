@@ -1,0 +1,56 @@
+{
+  "channelCount": 100000,
+  "virtualNodesPerWorker": 128,
+  "partitions": 64,
+  "directRing": {
+    "moved": 19668,
+    "percent": 19.668,
+    "before": {
+      "worker-2": 28934,
+      "worker-1": 26926,
+      "worker-4": 21277,
+      "worker-3": 22863
+    },
+    "after": {
+      "worker-2": 22848,
+      "worker-1": 22563,
+      "worker-5": 19668,
+      "worker-3": 17909,
+      "worker-4": 17012
+    }
+  },
+  "fixedPartitions": {
+    "moved": 17259,
+    "percent": 17.259,
+    "before": {
+      "worker-2": 31364,
+      "worker-3": 14332,
+      "worker-4": 17103,
+      "worker-1": 37201
+    },
+    "after": {
+      "worker-5": 17259,
+      "worker-2": 25028,
+      "worker-3": 11140,
+      "worker-4": 13991,
+      "worker-1": 32582
+    }
+  },
+  "modulo": {
+    "moved": 80006,
+    "percent": 80.006,
+    "before": {
+      "worker-1": 24978,
+      "worker-2": 24855,
+      "worker-3": 25080,
+      "worker-4": 25087
+    },
+    "after": {
+      "worker-3": 19788,
+      "worker-5": 20019,
+      "worker-1": 20082,
+      "worker-4": 20121,
+      "worker-2": 19990
+    }
+  }
+}
